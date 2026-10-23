@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# WXT / Vite build output
+.output/
+.wxt/
+dist/
+*.zip
+stats.html
+
+# Tests
+coverage/
+tests/**/__output__/
+
+# Environment (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Brainstorming companion mockups
+.superpowers/
+
+# Personal data must never be committed: real resumes, ledgers, exports
+*.pdf
+!tests/fixtures/**/*.pdf
+facts.md
+base-resume*.md
+clerk-export*.zip
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
