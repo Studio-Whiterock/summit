@@ -36,7 +36,7 @@ cp .env.example .env    # Lemon Squeezy ids, Google OAuth client id, dev manifes
 pnpm dev                # opens Chrome with the extension loaded and auto-reloading
 pnpm test
 pnpm build              # load .output/chrome-mv3 via chrome://extensions → Load unpacked
-pnpm zip                # Chrome Web Store package
+pnpm zip                # Chrome Web Store package (.output/clerk-<version>-chrome.zip)
 ```
 
 Project layout, task order and conventions are in `docs/superpowers/plans/2026-10-23-clerk-v1.md` and `CLAUDE.md`.
@@ -45,6 +45,9 @@ Project layout, task order and conventions are in `docs/superpowers/plans/2026-1
 
 - Design spec: `docs/superpowers/specs/2026-10-23-clerk-design.md`
 - Implementation plan: `docs/superpowers/plans/2026-10-23-clerk-v1.md`
+- Privacy policy (to host publicly): `docs/privacy-policy.md`
+- Chrome Web Store listing and permission justifications: `docs/store-listing.md`
+- Manual test checklist: `docs/manual-test-checklist.md`
 
 ## License
 

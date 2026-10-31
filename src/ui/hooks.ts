@@ -1,0 +1,33 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { WxtStorageItem } from 'wxt/utils/storage';
+
+/** A chrome.storage.local item as React state, kept in sync across the panel and the full page. */
+export function useStorageItem<T>(item: WxtStorageItem<T, Record<string, unknown>>): [T | undefined, (v: T) => Promise<void>] {
+  const [value, setValue] = useState<T | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void item.getValue().then((v) => live && setValue(v));
+    const unwatch = item.watch((v) => setValue(v));
+    return () => {
+      live = false;
+      unwatch();
+    };
+  }, [item]);
+  const set = useCallback(async (v: T) => {
+    setValue(v);
+    await item.setValue(v);
+  }, [item]);
+  return [value, set];
+}
+
+/** An object URL for PDF bytes, revoked when the bytes change or the component unmounts. */
+export function usePdfUrl(pdf: Uint8Array | null | undefined): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!pdf) return setUrl(null);
+    const u = URL.createObjectURL(new Blob([pdf as BlobPart], { type: 'application/pdf' }));
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [pdf]);
+  return url;
+}

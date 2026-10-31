@@ -22,7 +22,7 @@ clerk is a paid Chrome extension (Manifest V3). It reads a job posting, asks the
 
 ## Stack and commands
 
-The stack is TypeScript (strict), WXT, React, Tailwind v4, Vitest and pnpm. These commands exist once plan Task 1 is done:
+The stack is TypeScript (strict), WXT, React, Tailwind v4, Vitest and pnpm (pinned to 10.x in `package.json`):
 
 ```bash
 pnpm install
@@ -37,6 +37,8 @@ Copy `.env.example` to `.env` to set the Lemon Squeezy ids, the Google OAuth cli
 
 ## Conventions
 
-- Tests mirror `src/lib` under `tests/`. Site fixtures in `tests/fixtures/sites/` are captured from real pages with personal data removed. Never hand-write fake ATS markup.
+- Tests mirror `src/lib` under `tests/`. Site fixtures in `tests/fixtures/sites/` are captured from real pages (`google-chrome --headless=new --dump-dom <url>`, then scripts, styles, iframes and inline handlers stripped; each file notes its source URL). Never hand-write fake ATS markup. The one exception is `workday-form.synthetic.html`: Workday's form is behind sign-in. It's labelled SYNTHETIC and should be replaced with a real capture.
+- PDF and pdf.js tests run in the Node environment (`// @vitest-environment node`) and load fonts with `setFontLoader` from `public/fonts`.
+- The background service worker must stay light: don't import the pipeline, pdfmake or pdf.js into `src/entrypoints/background.ts` (use `src/lib/pipeline/freeze.ts` and similar small modules).
 - Real resumes and facts ledgers never go into the repo, fixtures, issues or logs. Use `skill/example-resume.md`.
 - UI colors and fonts come from the tokens in `src/ui/theme.css`, which match the Claude-style mockups. Fonts are bundled locally.
