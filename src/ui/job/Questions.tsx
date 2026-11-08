@@ -46,7 +46,7 @@ function QuestionCard({ q, onAnswer, disabled }: { q: GapQuestion; onAnswer: (a:
 export function Questions({ questions, onAnswer, disabled }: { questions: GapQuestion[]; onAnswer: (id: string, a: Answer) => void; disabled: boolean }) {
   return (
     <>
-      <p className="text-[12px] text-muted">Your answers are saved to your facts, so clerk won't ask again.</p>
+      <p className="text-[12px] text-muted">Your answers are saved to your facts, so summit won't ask again.</p>
       {questions.map((q) => (
         <QuestionCard key={q.id} q={q} disabled={disabled} onAnswer={(a) => onAnswer(q.id, a)} />
       ))}

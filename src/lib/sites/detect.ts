@@ -18,7 +18,7 @@ export function detectSite(url: string): SiteId {
   return 'generic';
 }
 
-/** Sites whose terms forbid automation: clerk only reads the open posting there, never writes to the page. */
+/** Sites whose terms forbid automation: summit only reads the open posting there, never writes to the page. */
 export function isReadOnly(site: SiteId): boolean {
   return site === 'linkedin' || site === 'indeed';
 }

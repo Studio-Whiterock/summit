@@ -1,11 +1,11 @@
 # CLAUDE.md
 
-clerk is a paid Chrome extension (Manifest V3). It reads a job posting, asks the user about gaps in their experience, writes a truthful tailored resume (Markdown + real-text PDF), fills supported application forms for the user to review, and syncs one-way to the user's Google Drive, Obsidian or Notion. Users bring their own AI key (OpenAI, Anthropic, Gemini or xAI). It's licensed through Lemon Squeezy (lifetime key, plus a free 30-day trial key).
+summit is a paid Chrome extension (Manifest V3). It reads a job posting, asks the user about gaps in their experience, writes a truthful tailored resume (Markdown + real-text PDF), fills supported application forms for the user to review, and syncs one-way to the user's Google Drive, Obsidian or Notion. Users bring their own AI key (OpenAI, Anthropic, Gemini or xAI). It's licensed through Lemon Squeezy (lifetime key, plus a free 30-day trial key).
 
 ## Source of truth
 
-- Design spec: `docs/superpowers/specs/2026-10-23-clerk-design.md`. Read it before changing behavior. If code and spec disagree, ask the user. Don't silently pick one.
-- Implementation plan: `docs/superpowers/plans/2026-10-23-clerk-v1.md`. It covers the task order, file layout and the shared type names (Task 3).
+- Design spec: `docs/superpowers/specs/2026-10-23-summit-design.md`. Read it before changing behavior. If code and spec disagree, ask the user. Don't silently pick one.
+- Implementation plan: `docs/superpowers/plans/2026-10-23-summit-v1.md`. It covers the task order, file layout and the shared type names (Task 3).
 - `skill/`: a vendored copy of github.com/emrekgn/tailored-resume-skill, pinned at the commit in `skill/SKILL_COMMIT`. The prompts are built from these files. Update them only with `scripts/update-skill.sh <ref>` and never edit them by hand.
 
 ## Rules
@@ -13,7 +13,7 @@ clerk is a paid Chrome extension (Manifest V3). It reads a job posting, asks the
 - **Never run `git add`, `git commit` or `git push`.** The user reviews and commits everything.
 - **Honesty first.** Every writing and checking prompt includes the skill's honesty rules word for word. Never invent skills, metrics, titles or responsibilities, and never strengthen a claim. Gaps are reported to the user, not hidden.
 - **Network allowlist.** All network calls go through `netFetch` in `src/lib/net.ts`. Allowed hosts are the four AI APIs, `api.lemonsqueezy.com`, `www.googleapis.com` and `api.notion.com`. No analytics, telemetry, CDNs or remote fonts. Adding a host requires changing the spec.
-- **Never submit.** Fill code never clicks Submit, Next or any button. LinkedIn and Indeed are read-only: clerk reads the open posting and never writes to the page.
+- **Never submit.** Fill code never clicks Submit, Next or any button. LinkedIn and Indeed are read-only: summit reads the open posting and never writes to the page.
 - **No translation.** A resume is always written in the language of the base resume it's built from.
 - **PDFs are real text.** Render with pdfmake using the skill's layout rules. Never use html2pdf, canvas or image rendering. Never shrink fonts or margins to make a resume fit.
 - **API keys stay out of content scripts.** AI calls run in extension pages. Keys are stored unencrypted in `chrome.storage.local`, and UI copy must not claim encryption.

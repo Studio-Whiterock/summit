@@ -14,7 +14,7 @@ export type FieldKey =
   | 'workAuth'
   | 'sponsorship';
 
-/** filled = clerk filled it; check = filled but the user should look; you = left for the user. */
+/** filled = summit filled it; check = filled but the user should look; you = left for the user. */
 export type FieldStatus = 'filled' | 'check' | 'you';
 
 export type FieldKind = 'text' | 'email' | 'tel' | 'url' | 'textarea' | 'select' | 'file' | 'radio' | 'checkbox' | 'custom';

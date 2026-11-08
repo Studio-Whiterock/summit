@@ -14,7 +14,7 @@ export const TYPICAL_APPLICATION_USAGE: CompletionResult['usage'] = { inputToken
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
-/** A rough range (applications vary), or null when clerk doesn't know the model's price. */
+/** A rough range (applications vary), or null when summit doesn't know the model's price. */
 export function estimateCost(model: string, usage: CompletionResult['usage']): { low: number; high: number } | null {
   const p = PRICES[model];
   if (!p) return null;

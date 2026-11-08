@@ -26,7 +26,7 @@ function LicenseCard() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (license === undefined) return null;
-  if (!license) return <p className="text-[13px] text-muted">No license on this device. Open the clerk side panel to activate one.</p>;
+  if (!license) return <p className="text-[13px] text-muted">No license on this device. Open the summit side panel to activate one.</p>;
   const g = gate(license, new Date());
   const act = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -113,7 +113,7 @@ function DataCard() {
             const url = URL.createObjectURL(await exportAll());
             const a = document.createElement('a');
             a.href = url;
-            a.download = `clerk-export-${new Date().toISOString().slice(0, 10)}.zip`;
+            a.download = `summit-export-${new Date().toISOString().slice(0, 10)}.zip`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 10_000);
             setBusy(false);
@@ -124,7 +124,7 @@ function DataCard() {
         <p className="mt-1 text-[11.5px] text-muted">A zip with your base resumes, facts, every approved resume and your application log.</p>
       </div>
       <div className="flex flex-col gap-2 rounded-lg border border-clay/40 p-3">
-        <p className="text-[12.5px]">Delete all data removes everything clerk stored in Chrome: resumes, facts, history, keys and your license on this device. Copies in Drive, Obsidian or Notion stay.</p>
+        <p className="text-[12.5px]">Delete all data removes everything summit stored in Chrome: resumes, facts, history, keys and your license on this device. Copies in Drive, Obsidian or Notion stay.</p>
         <Field label="Type delete to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
         <Button
           variant="accent"
@@ -137,7 +137,7 @@ function DataCard() {
         >
           Delete all data
         </Button>
-        {done && <Banner tone="ok">Everything clerk stored on this device is deleted.</Banner>}
+        {done && <Banner tone="ok">Everything summit stored on this device is deleted.</Banner>}
       </div>
     </>
   );

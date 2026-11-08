@@ -63,7 +63,7 @@ export function SyncSettings() {
   return (
     <div className="flex flex-col gap-2.5">
       <p className="text-[12.5px] text-muted">
-        clerk copies your memory, resumes and application log to the places you choose. It overwrites its own files there, so edits you make there are replaced.
+        summit copies your memory, resumes and application log to the places you choose. It overwrites its own files there, so edits you make there are replaced.
       </p>
       <Row title="Google Drive" status={status.drive}>
         {settings.drive.enabled ? (
@@ -75,7 +75,7 @@ export function SyncSettings() {
             Connect Google Drive
           </Button>
         )}
-        <span className="text-[11.5px] text-muted">Files go into a "clerk" folder. clerk can only see files it created.</span>
+        <span className="text-[11.5px] text-muted">Files go into a "summit" folder. summit can only see files it created.</span>
       </Row>
       <Row title="Obsidian" status={status.obsidian}>
         {settings.obsidian.enabled && <span className="text-[12.5px]">Folder: {settings.obsidian.folderName}</span>}
@@ -111,7 +111,7 @@ export function SyncSettings() {
                 </a>{' '}
                 and copy its token.
               </li>
-              <li>In Notion, open the page clerk should use, choose ••• → Connections, and add your integration.</li>
+              <li>In Notion, open the page summit should use, choose ••• → Connections, and add your integration.</li>
             </ol>
             <Field label="Notion integration token" type="password" value={notionToken} onChange={(e) => setNotionToken(e.target.value)} autoComplete="off" />
             <Button busy={busy === 'pages'} disabled={!notionToken.trim()} onClick={() => run('pages', async () => setPages(await listShareablePages(notionToken.trim())))}>
@@ -119,7 +119,7 @@ export function SyncSettings() {
             </Button>
             {pages && (
               <>
-                <Select label="Put clerk inside" value={parent} onChange={(e) => setParent(e.target.value)}>
+                <Select label="Put summit inside" value={parent} onChange={(e) => setParent(e.target.value)}>
                   <option value="">Choose a page</option>
                   {pages.map((p) => (
                     <option key={p.id} value={p.id}>

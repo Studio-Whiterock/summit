@@ -22,7 +22,7 @@ export function listBaseResumes(): Promise<BaseResume[]> {
 
 /**
  * The approved base resume in the posting's language, else the English one, else any approved one.
- * The tailored resume is written in the language of the one picked; clerk never translates.
+ * The tailored resume is written in the language of the one picked; summit never translates.
  */
 export async function pickBaseResume(postingLang: string): Promise<{ resume: BaseResume; fallback: boolean } | null> {
   const exact = await db.baseResumes.get(postingLang);

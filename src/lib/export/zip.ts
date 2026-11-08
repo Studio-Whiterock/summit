@@ -20,7 +20,7 @@ export async function exportAll(): Promise<Blob> {
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }
 
-/** Removes everything clerk stored on this device. The license device slot is freed first, if Lemon Squeezy is reachable. */
+/** Removes everything summit stored on this device. The license device slot is freed first, if Lemon Squeezy is reachable. */
 export async function deleteAllData(): Promise<void> {
   const state = await license.getValue();
   if (state) await deactivate(state).catch(() => {});

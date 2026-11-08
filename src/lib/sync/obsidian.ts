@@ -16,7 +16,7 @@ async function handle(): Promise<Handle | null> {
 /** Opens the folder picker. Must be called from a click in an extension page. */
 export async function pickObsidianFolder(): Promise<string> {
   const picker = (window as unknown as { showDirectoryPicker(o: object): Promise<Handle> }).showDirectoryPicker;
-  const h = await picker({ mode: 'readwrite', id: 'clerk-obsidian' });
+  const h = await picker({ mode: 'readwrite', id: 'summit-obsidian' });
   await db.handles.put({ name: 'obsidian', handle: h });
   const s = await syncSettings.getValue();
   await syncSettings.setValue({ ...s, obsidian: { enabled: true, folderName: h.name } });

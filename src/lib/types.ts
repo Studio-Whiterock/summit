@@ -134,7 +134,7 @@ export interface Application {
   id: string;
   company: string;
   role: string;
-  /** YYYY-MM-DD: the day it was prepared; clerk can't see whether Submit was pressed. */
+  /** YYYY-MM-DD: the day it was prepared; summit can't see whether Submit was pressed. */
   preparedAt: string;
   postingUrl: string;
   site: SiteId;
@@ -160,7 +160,7 @@ export interface JobContext {
   url: string;
   site: SiteId;
   pageText: string;
-  /** The user pasted the posting text instead of clerk reading the page. */
+  /** The user pasted the posting text instead of summit reading the page. */
   pasted?: boolean;
   posting?: Posting;
   evidence?: Evidence[];
@@ -169,7 +169,7 @@ export interface JobContext {
   variantId?: string;
   /** What the last write produced, for the review section of the panel. */
   review?: JobReview;
-  /** The form clerk last filled for this job, so a revision can re-attach the PDF even after the panel was closed. */
+  /** The form summit last filled for this job, so a revision can re-attach the PDF even after the panel was closed. */
   fill?: { tabId: number; frameId: number; reports: FieldReport[] };
   step: JobStep;
   error?: { step: JobStep; kind: string; message: string };

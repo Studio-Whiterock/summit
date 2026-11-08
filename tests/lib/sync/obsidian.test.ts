@@ -40,7 +40,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('obsidianTarget', () => {
   it('writes nested files into the chosen vault folder', async () => {
-    const root = new FakeDir('Vault/clerk');
+    const root = new FakeDir('Vault/summit');
     useHandle(root);
     await obsidianTarget.push([
       { path: 'memory/facts.md', content: '# Facts', mime: 'text/markdown' },
@@ -53,7 +53,7 @@ describe('obsidianTarget', () => {
   });
 
   it('asks to reconnect instead of writing when Chrome needs the permission again', async () => {
-    const root = new FakeDir('Vault/clerk', 'prompt');
+    const root = new FakeDir('Vault/summit', 'prompt');
     useHandle(root);
     await expect(obsidianTarget.push([{ path: 'memory/facts.md', content: 'x', mime: 'text/markdown' }], [])).rejects.toBeInstanceOf(SyncReconnectError);
     expect(root.dirs.size + root.files.size).toBe(0);

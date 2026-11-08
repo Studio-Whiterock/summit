@@ -25,7 +25,7 @@ function kindOf(file: File): 'pdf' | 'docx' | 'text' | null {
 
 export async function extractText(file: File): Promise<{ text: string }> {
   const kind = kindOf(file);
-  if (!kind) throw new IngestError('unsupported', 'clerk reads PDF, Word (.docx), Markdown and plain text files.');
+  if (!kind) throw new IngestError('unsupported', 'summit reads PDF, Word (.docx), Markdown and plain text files.');
   if (file.size > MAX_BYTES) throw new IngestError('too_large', 'That file is over 10 MB.');
 
   const buf = await file.arrayBuffer();

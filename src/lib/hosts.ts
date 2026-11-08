@@ -1,4 +1,4 @@
-// The only hosts clerk may contact (spec §11). Adding one is a spec change.
+// The only hosts summit may contact (spec §11). Adding one is a spec change.
 export const ALLOWED_HOSTS = [
   'api.openai.com',
   'api.anthropic.com',
@@ -9,7 +9,7 @@ export const ALLOWED_HOSTS = [
   'api.notion.com',
 ] as const;
 
-// Job sites clerk reads (and, except LinkedIn and Indeed, fills) without asking for extra permission.
+// Job sites summit reads (and, except LinkedIn and Indeed, fills) without asking for extra permission.
 export const JOB_SITE_MATCHES = [
   'https://boards.greenhouse.io/*',
   'https://job-boards.greenhouse.io/*',

@@ -135,7 +135,7 @@ export function ProviderStep({ onNext, onBack }: { onNext: () => void; onBack: (
     <StepFrame
       step="provider"
       title="Connect your AI"
-      intro="clerk uses your own AI account. Requests go straight from your browser to the provider you pick."
+      intro="summit uses your own AI account. Requests go straight from your browser to the provider you pick."
       footer={
         <>
           <Button onClick={onBack}>Back</Button>

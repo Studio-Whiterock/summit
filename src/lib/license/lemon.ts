@@ -8,7 +8,7 @@ import { RECHECK_AFTER_DAYS } from './gate';
 export { gate, type Gate, type GateReason } from './gate';
 
 const BASE = 'https://api.lemonsqueezy.com/v1/licenses';
-const INSTANCE_NAME = 'clerk on Chrome';
+const INSTANCE_NAME = 'summit on Chrome';
 const DAY = 86_400_000;
 
 export class LicenseError extends Error {
@@ -67,7 +67,7 @@ export async function activate(rawKey: string): Promise<LicenseState> {
   if (!body.activated || !body.instance) {
     if (/activation limit/i.test(body.error ?? '')) {
       const n = body.license_key?.activation_limit ?? 3;
-      throw new LicenseError('limit', `This key is already used on ${n} devices. Remove one in clerk's settings on that device, then try again.`);
+      throw new LicenseError('limit', `This key is already used on ${n} devices. Remove one in summit's settings on that device, then try again.`);
     }
     throw new LicenseError('invalid', "That license key wasn't recognised. Check you copied all of it.");
   }
@@ -75,7 +75,7 @@ export async function activate(rawKey: string): Promise<LicenseState> {
   if (!kind) {
     // Free the activation we just used if the key belongs to another product of this store.
     if (body.meta?.store_id === config.lsStoreId) await post('deactivate', { license_key: key, instance_id: body.instance.id }).catch(() => {});
-    throw new LicenseError('wrong_product', "That key isn't for clerk.");
+    throw new LicenseError('wrong_product', "That key isn't for summit.");
   }
   return {
     key,

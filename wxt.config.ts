@@ -7,13 +7,13 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: () => ({
-    name: 'clerk',
+    name: 'summit',
     description:
       "Tailors your resume to the job you're looking at, truthfully, and fills the application for your review.",
     permissions: ['sidePanel', 'storage', 'unlimitedStorage', 'identity', 'activeTab', 'scripting', 'alarms'],
     host_permissions: [...MANIFEST_HOST_PERMISSIONS],
     optional_host_permissions: ['<all_urls>'],
-    action: { default_title: 'Open clerk' },
+    action: { default_title: 'Open summit' },
     ...(process.env.WXT_GOOGLE_CLIENT_ID
       ? {
           oauth2: {

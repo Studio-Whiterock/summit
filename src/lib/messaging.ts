@@ -62,13 +62,13 @@ async function callFiller<T>(tabId: number, frameIds: number[] | 'all', method: 
   const target = frameIds === 'all' ? { tabId, allFrames: true } : { tabId, frameIds };
   return (await browser.scripting.executeScript({
     target,
-    func: (m: string, a: unknown[]) => (globalThis as unknown as { __clerkFiller: Record<string, (...x: unknown[]) => unknown> }).__clerkFiller?.[m]?.(...a),
+    func: (m: string, a: unknown[]) => (globalThis as unknown as { __summitFiller: Record<string, (...x: unknown[]) => unknown> }).__summitFiller?.[m]?.(...a),
     args: [method, args],
   })) as FrameResult<T>[];
 }
 
 function unwrap<T>(r: FrameResult<Outcome<T>> | undefined): T {
-  if (!r?.result) throw new Error('clerk lost contact with the page. Reload it and try again.');
+  if (!r?.result) throw new Error('summit lost contact with the page. Reload it and try again.');
   if (!r.result.ok) throw new Error(r.result.error);
   return r.result.value;
 }
@@ -77,9 +77,9 @@ export async function fillActiveTab(tabId: number, pdf: Uint8Array, fileName: st
   await browser.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['/filler.js'] });
   const counts = await callFiller<number>(tabId, 'all', 'count');
   const best = counts.filter((c) => (c.result ?? 0) > 0).sort((a, b) => b.result! - a.result!)[0];
-  if (!best) throw new Error("clerk couldn't find the application form on this page. Open the application and try again.");
+  if (!best) throw new Error("summit couldn't find the application form on this page. Open the application and try again.");
   const person = await profileItem.getValue();
-  if (!person) throw new Error('Fill in your profile in clerk first.');
+  if (!person) throw new Error('Fill in your profile in summit first.');
   const [res] = await callFiller<Outcome<FieldReport[]>>(tabId, [best.frameId], 'fill', [person, Array.from(pdf), fileName]);
   return { frameId: best.frameId, reports: unwrap(res) };
 }

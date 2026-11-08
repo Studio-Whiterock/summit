@@ -59,7 +59,7 @@ export function useJob() {
   const loadSeq = useRef(0);
   /** The job shown before, so it can be frozen when the panel opens a different one (spec §7.3). */
   const previousKey = useRef<string | null>(null);
-  /** Jobs the user asked clerk to analyze. The job the panel was opened on counts; jobs only followed by switching tabs don't. */
+  /** Jobs the user asked summit to analyze. The job the panel was opened on counts; jobs only followed by switching tabs don't. */
   const started = useRef(new Set<string>());
   const openedOnFirstJob = useRef(false);
   /** Steps in flight, per job, so a slow step on one job never blocks another. */

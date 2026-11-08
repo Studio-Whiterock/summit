@@ -29,13 +29,13 @@ describe('readActiveTab', () => {
     expect(exec.mock.calls[0]![0]).toEqual({ target: { tabId: 5, allFrames: true }, files: ['/reader.js'] });
   });
 
-  it('asks for permission on a site clerk cannot read yet', async () => {
+  it('asks for permission on a site summit cannot read yet', async () => {
     vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([{ id: 5, url: 'https://careers.example.com/jobs/1' } ] as never);
     exec.mockRejectedValue(new Error('Cannot access contents of the page. Extension manifest must request permission to access the respective host.'));
     expect(await readActiveTab()).toMatchObject({ needsPermission: 'https://careers.example.com', tabId: 5, tabUrl: 'https://careers.example.com/jobs/1' });
   });
 
-  it('reports pages clerk can never read', async () => {
+  it('reports pages summit can never read', async () => {
     vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([{ id: 5, url: 'chrome://settings' } ] as never);
     expect(await readActiveTab()).toMatchObject({ notAPage: true, tabId: 5 });
     expect(exec).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe('fillActiveTab', () => {
       if (opts.files) return [{ frameId: 0 }];
       const [method] = opts.args as [string];
       if (method === 'count') return [{ frameId: 0, result: 3 }];
-      return [{ frameId: 0, result: { ok: false, error: 'clerk only reads postings on this site; it never fills its forms.' } }];
+      return [{ frameId: 0, result: { ok: false, error: 'summit only reads postings on this site; it never fills its forms.' } }];
     });
     await expect(fillActiveTab(5, new Uint8Array(), 'x.pdf')).rejects.toThrow('only reads postings');
   });

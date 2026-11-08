@@ -43,12 +43,12 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('driveTarget', () => {
-  it('creates the clerk folder tree once, then uploads files into the right folders', async () => {
+  it('creates the summit folder tree once, then uploads files into the right folders', async () => {
     driveFetch();
     await driveTarget.push(files, files);
     const folders = calls.filter((c) => c.url === 'https://www.googleapis.com/drive/v3/files?fields=id');
     expect(folders.map((c) => JSON.parse(c.body as string))).toEqual([
-      { name: 'clerk', mimeType: 'application/vnd.google-apps.folder', parents: ['root'] },
+      { name: 'summit', mimeType: 'application/vnd.google-apps.folder', parents: ['root'] },
       { name: 'memory', mimeType: 'application/vnd.google-apps.folder', parents: ['id-1'] },
       { name: 'resumes', mimeType: 'application/vnd.google-apps.folder', parents: ['id-1'] },
     ]);
@@ -95,7 +95,7 @@ describe('driveTarget', () => {
     expect(calls.at(-1)!.headers.Authorization).toBe('Bearer new');
   });
 
-  it('asks to reconnect when Chrome has no token for clerk', async () => {
+  it('asks to reconnect when Chrome has no token for summit', async () => {
     identity.getAuthToken.mockRejectedValue(new Error('The user is not signed in.'));
     driveFetch();
     await expect(driveTarget.push(files, files)).rejects.toBeInstanceOf(SyncReconnectError);

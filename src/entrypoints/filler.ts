@@ -19,13 +19,13 @@ function attempt<T>(fn: () => T): Outcome<T> {
 const pdfFile = (bytes: number[], name: string) => new File([new Uint8Array(bytes)], name, { type: 'application/pdf' });
 
 export default defineUnlistedScript(() => {
-  const g = globalThis as unknown as { __clerkFiller?: unknown };
-  if (g.__clerkFiller) return;
+  const g = globalThis as unknown as { __summitFiller?: unknown };
+  if (g.__summitFiller) return;
   const site = () => detectSite(location.href);
   let fields: DetectedField[] = [];
   let stopWatching: (() => void) | null = null;
 
-  g.__clerkFiller = {
+  g.__summitFiller = {
     count: () => {
       try {
         return findFields(document, site()).length;

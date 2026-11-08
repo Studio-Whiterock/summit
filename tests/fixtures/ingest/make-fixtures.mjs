@@ -6,7 +6,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 const dir = 'tests/fixtures/ingest';
 const md = readFileSync('skill/example-resume.md', 'utf8');
 
-// resume.pdf: clerk's own rendering of the skill example (text PDF).
+// resume.pdf: summit's own rendering of the skill example (text PDF).
 copyFileSync('tests/fixtures/resumes/example.pdf', `${dir}/resume.pdf`);
 
 // resume.md: the skill example as-is.

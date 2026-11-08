@@ -84,7 +84,7 @@ describe('marks', () => {
     document.body.append(input);
     mark(input, 'filled');
     mark(input, 'check');
-    const host = document.querySelector('clerk-marks');
+    const host = document.querySelector('summit-marks');
     expect(host).not.toBeNull();
     const badges = Array.from(host!.shadowRoot!.querySelectorAll('.badge')).map((b) => b.textContent);
     expect(badges).toEqual(['check']);
@@ -92,19 +92,19 @@ describe('marks', () => {
     expect(input.getAttribute('style')).toBeNull();
   });
 
-  it('uses the words clerk, check and you', () => {
+  it('uses the words summit, check and you', () => {
     const els = ['filled', 'check', 'you'].map(() => document.body.appendChild(document.createElement('input')));
     mark(els[0]!, 'filled');
     mark(els[1]!, 'check');
     mark(els[2]!, 'you');
-    const host = document.querySelector('clerk-marks')!;
-    expect(Array.from(host.shadowRoot!.querySelectorAll('.badge')).map((b) => b.textContent)).toEqual(['clerk', 'check', 'you']);
+    const host = document.querySelector('summit-marks')!;
+    expect(Array.from(host.shadowRoot!.querySelectorAll('.badge')).map((b) => b.textContent)).toEqual(['summit', 'check', 'you']);
   });
 
   it('clearMarks removes the overlay', () => {
     mark(document.body.appendChild(document.createElement('input')), 'you');
     clearMarks();
-    expect(document.querySelector('clerk-marks')).toBeNull();
+    expect(document.querySelector('summit-marks')).toBeNull();
   });
 });
 

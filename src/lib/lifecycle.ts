@@ -68,7 +68,7 @@ export function createLifecycle(deps: { freezeJob: (jobKey: string) => Promise<v
       });
     },
 
-    /** A LinkedIn/Indeed job whose tab opened this one, if it just landed on an ATS clerk can fill. */
+    /** A LinkedIn/Indeed job whose tab opened this one, if it just landed on an ATS summit can fill. */
     async carryOffer(tabId: number, url: string): Promise<{ fromJobKey: string } | null> {
       const o = (await stateItem.getValue()).opened[tabId];
       if (!o || now() - o.at > CARRY_WINDOW_MS) return null;

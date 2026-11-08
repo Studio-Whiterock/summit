@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { JobContext, JobStep } from '../../src/lib/types';
 
-// ---- fake browser tabs, as clerk's messaging module sees them ----
+// ---- fake browser tabs, as summit's messaging module sees them ----
 let active: { tabId: number; url: string } = { tabId: 1, url: 'https://job-boards.greenhouse.io/a/jobs/1' };
 let tabListener: ((t: { tabId: number; url: string }) => void) | null = null;
 const readDelays = new Map<string, Promise<void>>();
@@ -131,7 +131,7 @@ describe('useJob', () => {
     slowA.resolve();
   });
 
-  it('comes back to the job after visiting a page clerk cannot read', async () => {
+  it('comes back to the job after visiting a page summit cannot read', async () => {
     const { result } = renderHook(() => useJob());
     await waitFor(() => expect(result.current.view?.ctx.jobKey).toBe(keyOf(A)));
     await goTo(2, 'chrome://newtab/');

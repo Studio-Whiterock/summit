@@ -19,7 +19,7 @@ export interface FormAdapter {
 
 export class ReadOnlySiteError extends Error {
   constructor(site: SiteId) {
-    super(site === 'generic' ? "clerk doesn't fill forms on this site." : 'clerk only reads postings on this site; it never fills its forms.');
+    super(site === 'generic' ? "summit doesn't fill forms on this site." : 'summit only reads postings on this site; it never fills its forms.');
     this.name = 'ReadOnlySiteError';
   }
 }
@@ -56,7 +56,7 @@ function fillOne(f: DetectedField, profile: Profile, resume: File): { status: Fi
   }
   const value = f.key === 'workAuth' || f.key === 'sponsorship' ? authAnswer(f.key, f.label, profile) : valueFor(f.key, profile);
   if (!value) return { status: 'you' };
-  // Answers clerk can't be sure about, and free-form places, are always for the user to look at.
+  // Answers summit can't be sure about, and free-form places, are always for the user to look at.
   const sure = f.confidence === 'exact' && !['location', 'city', 'workAuth', 'sponsorship'].includes(f.key);
 
   if (f.kind === 'radio') {

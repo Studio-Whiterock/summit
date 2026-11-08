@@ -37,16 +37,16 @@ export function JobPage() {
     case 'notAPage':
       return (
         <Empty title="Open a job posting" onSettings={j.openSettings}>
-          <p className="text-[13px] text-muted">Switch to a tab with a job posting. clerk reads it and shows how your experience matches.</p>
+          <p className="text-[13px] text-muted">Switch to a tab with a job posting. summit reads it and shows how your experience matches.</p>
         </Empty>
       );
     case 'needsPermission': {
       const host = new URL(p.origin).host;
       return (
-        <Empty title="Allow clerk to read this site" onSettings={j.openSettings}>
-          <p className="text-[13px] text-muted">clerk reads job pages only on sites you allow. It reads this page when you ask and never changes it.</p>
+        <Empty title="Allow summit to read this site" onSettings={j.openSettings}>
+          <p className="text-[13px] text-muted">summit reads job pages only on sites you allow. It reads this page when you ask and never changes it.</p>
           <Button variant="accent" onClick={() => void j.allowSite(p.origin)}>
-            Allow clerk to read {host}
+            Allow summit to read {host}
           </Button>
           {err}
         </Empty>
@@ -56,7 +56,7 @@ export function JobPage() {
       return (
         <Empty title={`Continue with ${p.from.posting?.title ?? 'this job'}?`} onSettings={j.openSettings}>
           <p className="text-[13px] text-muted">
-            You came here from {p.from.posting?.company ?? 'a job'} on LinkedIn. clerk can carry over what it already did, including your resume, and fill this application.
+            You came here from {p.from.posting?.company ?? 'a job'} on LinkedIn. summit can carry over what it already did, including your resume, and fill this application.
           </p>
           <div className="flex gap-2">
             <Button variant="accent" onClick={() => void j.acceptCarry(p.tab, p.from)}>

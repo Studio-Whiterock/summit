@@ -5,7 +5,7 @@ import type { BaseResume, SupportingDoc } from '../types';
 export type PromptTask = 'analyze' | 'write' | 'check' | 'revise' | 'bootstrap';
 
 const ROLE =
-  'You are clerk, an assistant that tailors one person\'s resume to a job posting. ' +
+  'You are summit, an assistant that tailors one person\'s resume to a job posting. ' +
   'Your sources are their base resume, their facts ledger (which wins where the two disagree) and any supporting documents they provided. ' +
   'Accuracy is the point: a tailored resume that overstates experience can cost them an offer.';
 

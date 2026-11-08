@@ -27,7 +27,7 @@ async function resolve() {
   const s = await providers.getValue();
   const id = s.active;
   const apiKey = id ? s.keys[id] : undefined;
-  if (!id || !apiKey) throw new AiError('invalid_key', "Add an AI provider key in clerk's settings first.");
+  if (!id || !apiKey) throw new AiError('invalid_key', "Add an AI provider key in summit's settings first.");
   return { provider: getProvider(id), apiKey, model: s.models[id] || DEFAULT_MODELS[id] };
 }
 

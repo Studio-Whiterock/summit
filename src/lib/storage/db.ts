@@ -15,7 +15,7 @@ export interface HandleRow {
   handle: FileSystemDirectoryHandle;
 }
 
-export class ClerkDB extends Dexie {
+export class SummitDB extends Dexie {
   baseResumes!: EntityTable<BaseResume, 'language'>;
   facts!: EntityTable<FactEntry, 'id'>;
   supportingDocs!: EntityTable<SupportingDoc, 'id'>;
@@ -26,7 +26,7 @@ export class ClerkDB extends Dexie {
   handles!: EntityTable<HandleRow, 'name'>;
 
   constructor() {
-    super('clerk');
+    super('summit');
     this.version(1).stores({
       baseResumes: '&language',
       facts: 'id, kind, topic, date',
@@ -40,4 +40,4 @@ export class ClerkDB extends Dexie {
   }
 }
 
-export const db = new ClerkDB();
+export const db = new SummitDB();

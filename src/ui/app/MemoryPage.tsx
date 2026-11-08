@@ -23,7 +23,7 @@ function useLive<T>(query: () => Promise<T>, initial: T): T {
 const GROUPS: { kind: FactKind; title: string; hint: string }[] = [
   { kind: 'correction', title: 'Corrections', hint: 'Where your base resume is wrong or out of date. These win over the resume.' },
   { kind: 'confirmed', title: 'Confirmed facts', hint: "Experience you confirmed that your base resume doesn't mention." },
-  { kind: 'never_claim', title: 'Never claim', hint: 'Things clerk must never put on a resume.' },
+  { kind: 'never_claim', title: 'Never claim', hint: 'Things summit must never put on a resume.' },
   { kind: 'preference', title: 'Preferences', hint: 'How you like your resumes written.' },
 ];
 
@@ -165,7 +165,7 @@ export function MemoryPage() {
       <BaseResumes />
       <section className="flex flex-col gap-3">
         <h2 className="font-serif text-[18px] font-semibold">Facts</h2>
-        <p className="text-[12.5px] text-muted">Everything you told clerk. It reads these before every resume; delete or fix anything that's wrong.</p>
+        <p className="text-[12.5px] text-muted">Everything you told summit. It reads these before every resume; delete or fix anything that's wrong.</p>
         {GROUPS.map((g) => {
           const items = facts.filter((f) => f.kind === g.kind).sort((a, b) => b.date.localeCompare(a.date));
           return (

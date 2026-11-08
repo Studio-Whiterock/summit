@@ -4,7 +4,7 @@ Run against a production build (`pnpm build`, then load `.output/chrome-mv3` unp
 
 ## Setup
 
-- [ ] Click the clerk toolbar button: the side panel opens on "Activate clerk".
+- [ ] Click the summit toolbar button: the side panel opens on "Activate summit".
 - [ ] Trial key from the trial checkout activates; the banner shows "Free trial active until …" (30 days out).
 - [ ] Paid key activates; the banner shows "Lifetime license active."
 - [ ] A 4th device with the paid key is refused with the "already used on 3 devices" message. Settings → Remove this device on another device frees a slot.
@@ -18,13 +18,13 @@ Run against a production build (`pnpm build`, then load `.output/chrome-mv3` unp
 For each site, run the whole flow: open the posting → coverage appears → answer one question with a chip and one in your own words → "Tailor resume" → ask for one change that is a correction (it should say "Saved to your facts") → approve.
 
 - [ ] Greenhouse (job-boards.greenhouse.io): approve fills name, email, phone and resume; LinkedIn is marked "check"; free-text questions are marked "you"; nothing is submitted.
-- [ ] Greenhouse embedded in a company careers page (iframe): clerk reads and fills inside the iframe.
+- [ ] Greenhouse embedded in a company careers page (iframe): summit reads and fills inside the iframe.
 - [ ] Lever (posting page, then the /apply page): fills full name, email, phone, links; location is "check".
 - [ ] Ashby (/application): fills name, email and resume; the "Autofill from resume" box is left alone.
 - [ ] Workday: after signing in on the site, "My Information" fills first and last name, email, phone, city and resume; dropdowns are "you". Moving to the next step shows "Workday moved to a new page" and "Fill this page" works. **Replace `tests/fixtures/sites/workday-form.synthetic.html` with a real capture of this page** (scripts stripped, personal data removed) and re-run `pnpm test`.
-- [ ] LinkedIn Easy Apply job: only Approve, Download PDF and Copy text; clerk never touches the LinkedIn page.
+- [ ] LinkedIn Easy Apply job: only Approve, Download PDF and Copy text; summit never touches the LinkedIn page.
 - [ ] LinkedIn "Apply on company website" to a Greenhouse, Lever, Ashby or Workday tab within 10 minutes: the panel offers "Continue with …"; continuing keeps the resume and fills the form.
-- [ ] Generic careers page: "Allow clerk to read <site>" prompts for that one site; after allowing, coverage appears. A page with no posting shows the paste box; pasted text works.
+- [ ] Generic careers page: "Allow summit to read <site>" prompts for that one site; after allowing, coverage appears. A page with no posting shows the paste box; pasted text works.
 - [ ] "Jump to next flagged field" scrolls to each check/you field in order.
 - [ ] After filling, ask for another change: the form's resume attachment is replaced with the new PDF.
 - [ ] A posting in German with only an English base resume: the notice says the resume is in English; the resume is in English (never translated).
@@ -39,14 +39,14 @@ For each site, run the whole flow: open the posting → coverage appears → ans
 
 ## Sync
 
-- [ ] Google Drive: Connect → the Chrome account prompt → files appear in Drive under clerk/ (memory/, resumes/, applications.csv). Changing a fact updates facts.md within about 5 seconds.
+- [ ] Google Drive: Connect → the Chrome account prompt → files appear in Drive under summit/ (memory/, resumes/, applications.csv). Changing a fact updates facts.md within about 5 seconds.
 - [ ] Obsidian: choose a folder in a vault → files and one note per application appear. After restarting Chrome, the status shows "Needs reconnecting"; "Reconnect folder" works.
-- [ ] Notion: paste the token → Find pages → choose a page → Connect → a "clerk" page with an Applications database (with the PDF attached), "Facts" and "Base resume (en)" pages.
+- [ ] Notion: paste the token → Find pages → choose a page → Connect → a "summit" page with an Applications database (with the PDF attached), "Facts" and "Base resume (en)" pages.
 - [ ] Turning a destination off stops syncing to it.
 
 ## License states
 
-- [ ] Expired trial: the job page shows "Your clerk license has expired…"; tailoring, questions and filling are disabled; Memory, History, Export and Sync still work.
+- [ ] Expired trial: the job page shows "Your summit license has expired…"; tailoring, questions and filling are disabled; Memory, History, Export and Sync still work.
 - [ ] Offline for over 30 days (set the system clock forward, or edit `lastValidatedAt` in the extension's storage): the "recheck" banner appears; "Re-check license" restores it when online.
 
 ## Data

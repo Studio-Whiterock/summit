@@ -32,7 +32,7 @@ export function setFileInput(el: HTMLInputElement, file: File): void {
 }
 
 const COLORS: Record<FieldStatus, string> = { filled: '#5A7A4E', check: '#A8742A', you: '#C96442' };
-const WORDS: Record<FieldStatus, string> = { filled: 'clerk', check: 'check', you: 'you' };
+const WORDS: Record<FieldStatus, string> = { filled: 'summit', check: 'check', you: 'you' };
 
 let host: HTMLElement | null = null;
 const marks = new Map<HTMLElement, { box: HTMLElement; status: FieldStatus }>();
@@ -53,7 +53,7 @@ function reposition() {
 
 function overlay(): ShadowRoot {
   if (host?.isConnected) return host.shadowRoot!;
-  host = document.createElement('clerk-marks');
+  host = document.createElement('summit-marks');
   host.setAttribute('aria-hidden', 'true');
   Object.assign(host.style, { position: 'absolute', top: '0', left: '0', width: '0', height: '0', zIndex: '2147483647', pointerEvents: 'none' });
   const root = host.attachShadow({ mode: 'open' });
@@ -67,7 +67,7 @@ function overlay(): ShadowRoot {
   return root;
 }
 
-/** Outlines a field and labels it "clerk", "check" or "you", in clerk's own overlay above the page. */
+/** Outlines a field and labels it "summit", "check" or "you", in summit's own overlay above the page. */
 export function mark(el: HTMLElement, status: FieldStatus): void {
   const root = overlay();
   marks.get(el)?.box.remove();

@@ -24,7 +24,7 @@ export function ResumeReview({ variant, review, onRequest, busy, savedFacts, bas
           </a>
         )}
       </div>
-      {review?.overTarget && <Banner tone="warn">This is still longer than {review.pageTarget} {review.pageTarget === 1 ? 'page' : 'pages'}. Ask clerk to cut more, or keep it as it is.</Banner>}
+      {review?.overTarget && <Banner tone="warn">This is still longer than {review.pageTarget} {review.pageTarget === 1 ? 'page' : 'pages'}. Ask summit to cut more, or keep it as it is.</Banner>}
       {review?.problems.map((p) => (
         <Banner key={p} tone="warn">
           {p}
@@ -32,7 +32,7 @@ export function ResumeReview({ variant, review, onRequest, busy, savedFacts, bas
       ))}
       {review && review.flagged.length > 0 && (
         <div className="rounded-lg border border-warn/40 bg-warn-soft p-2.5 text-[12.5px]">
-          <p className="font-medium">Please confirm these. clerk inferred them:</p>
+          <p className="font-medium">Please confirm these. summit inferred them:</p>
           <ul className="mt-1 list-disc pl-4">
             {review.flagged.map((f) => (
               <li key={f}>{f}</li>

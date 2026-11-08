@@ -1,5 +1,5 @@
 export interface SyncFile {
-  /** Relative to the destination's clerk folder, e.g. "memory/facts.md". */
+  /** Relative to the destination's summit folder, e.g. "memory/facts.md". */
   path: string;
   content: string | Uint8Array;
   mime: string;
@@ -17,7 +17,7 @@ export interface SyncTarget {
   extraFiles?(): Promise<SyncFile[]>;
 }
 
-/** The destination needs the user to act (sign in again, re-allow a folder) before clerk can write. */
+/** The destination needs the user to act (sign in again, re-allow a folder) before summit can write. */
 export class SyncReconnectError extends Error {
   constructor(message: string) {
     super(message);

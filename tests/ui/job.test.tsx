@@ -105,7 +105,7 @@ describe('JobView', () => {
 
   it('locks tailoring when the license has expired', () => {
     view({ ctx: { ...base, answered: ['q1', 'q2'] }, gate: { canTailor: false, reason: 'expired' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('Your clerk license has expired');
+    expect(screen.getByRole('alert')).toHaveTextContent('Your summit license has expired');
     expect(screen.getByRole('button', { name: 'Tailor resume' })).toBeDisabled();
   });
 

@@ -17,7 +17,7 @@ function lsBody(over: { product_id?: number; store_id?: number; status?: string;
     valid: over.valid ?? true,
     error: over.error ?? null,
     license_key: { id: 1, status: over.status ?? 'active', key: 'KEY-1', activation_limit: over.activation_limit ?? 3, activation_usage: 1, created_at: '', expires_at: over.expires_at ?? null },
-    instance: { id: 'inst-1', name: 'clerk on Chrome', created_at: '' },
+    instance: { id: 'inst-1', name: 'summit on Chrome', created_at: '' },
     meta: { store_id: over.store_id ?? 77, product_id: over.product_id ?? 100, variant_id: 1 },
   };
 }
@@ -43,7 +43,7 @@ describe('activate', () => {
     const [url, init] = f.mock.calls[0]!;
     expect(url).toBe('https://api.lemonsqueezy.com/v1/licenses/activate');
     expect(init.headers).toMatchObject({ Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' });
-    expect(String(init.body)).toBe('license_key=KEY-1&instance_name=clerk+on+Chrome');
+    expect(String(init.body)).toBe('license_key=KEY-1&instance_name=summit+on+Chrome');
   });
 
   it('recognises the trial product and its expiry', async () => {
@@ -64,7 +64,7 @@ describe('activate', () => {
     const err = await activate('KEY-1').catch((e) => e);
     expect(err).toBeInstanceOf(LicenseError);
     expect(err.kind).toBe('limit');
-    expect(err.message).toBe("This key is already used on 3 devices. Remove one in clerk's settings on that device, then try again.");
+    expect(err.message).toBe("This key is already used on 3 devices. Remove one in summit's settings on that device, then try again.");
   });
 
   it('reports unknown keys plainly', async () => {

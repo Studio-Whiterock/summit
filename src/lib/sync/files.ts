@@ -1,4 +1,4 @@
-// The files clerk keeps in each destination (spec §9). One-way: clerk's local data is the source of truth.
+// The files summit keeps in each destination (spec §9). One-way: summit's local data is the source of truth.
 import { ledgerMd } from '../memory/facts';
 import { baseResumeFileName, slugify } from '../resume/naming';
 import { db } from '../storage/db';

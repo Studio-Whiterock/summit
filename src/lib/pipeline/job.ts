@@ -30,7 +30,7 @@ const MIN_PASTED = 30;
 
 async function load(jobKey: string): Promise<JobContext> {
   const ctx = await db.jobs.get(jobKey);
-  if (!ctx) throw new JobError('no_job', 'This job is no longer open in clerk.');
+  if (!ctx) throw new JobError('no_job', 'This job is no longer open in summit.');
   return ctx;
 }
 
@@ -71,7 +71,7 @@ export async function advance(jobKey: string): Promise<JobContext> {
     const { error: _cleared, ...clean } = ctx;
     if (ctx.step === 'read') {
       if (ctx.pageText.trim().length < (ctx.pasted ? MIN_PASTED : MIN_TEXT)) {
-        throw new JobError('too_short', "clerk couldn't find a job posting on this page. Paste the posting text instead.");
+        throw new JobError('too_short', "summit couldn't find a job posting on this page. Paste the posting text instead.");
       }
       return save({ ...clean, posting: await extractPosting(ctx.pageText), step: next });
     }
@@ -116,12 +116,12 @@ export async function skipQuestions(jobKey: string): Promise<JobContext> {
 
 export async function write(jobKey: string, request?: string): Promise<{ variant: Variant; savedFacts: FactEntry[] }> {
   const ctx = await load(jobKey);
-  if (!ctx.posting || !ctx.evidence) throw new JobError('not_ready', 'clerk has not finished reading this posting yet.');
+  if (!ctx.posting || !ctx.evidence) throw new JobError('not_ready', 'summit has not finished reading this posting yet.');
   const picked = await pickBaseResume(ctx.posting.language);
-  if (!picked) throw new JobError('no_base_resume', 'Add and approve a base resume in clerk first.');
+  if (!picked) throw new JobError('no_base_resume', 'Add and approve a base resume in summit first.');
   const prefs = await preferences.getValue();
   const person = await profileItem.getValue();
-  if (!person) throw new JobError('no_profile', 'Fill in your profile in clerk first.');
+  if (!person) throw new JobError('no_profile', 'Fill in your profile in summit first.');
   const existing = ctx.variantId ? await db.variants.get(ctx.variantId) : undefined;
 
   const savedFacts: FactEntry[] = [];

@@ -42,14 +42,14 @@ describe('setup', () => {
     expect(calls[0]!.headers['Notion-Version']).toBe('2026-03-11');
   });
 
-  it('creates a clerk page and an Applications database with its properties', async () => {
+  it('creates a summit page and an Applications database with its properties', async () => {
     notionFetch();
     const ids = await setupNotion('ntn_x', 'parent-1');
     expect(ids).toEqual({ rootPageId: 'page-1', databaseId: 'db-1', dataSourceId: 'ds-1' });
-    expect(json(calls[0]!)).toMatchObject({ parent: { page_id: 'parent-1' }, properties: { title: { title: [{ text: { content: 'clerk' } }] } } });
+    expect(json(calls[0]!)).toMatchObject({ parent: { page_id: 'parent-1' }, properties: { title: { title: [{ text: { content: 'summit' } }] } } });
     const dbBody = json(calls[1]!);
     expect(dbBody.parent).toEqual({ type: 'page_id', page_id: 'page-1' });
-    expect(Object.keys(dbBody.initial_data_source.properties).sort()).toEqual(['Company', 'Date', 'Posting', 'Resume', 'Role', 'clerk_id']);
+    expect(Object.keys(dbBody.initial_data_source.properties).sort()).toEqual(['Company', 'Date', 'Posting', 'Resume', 'Role', 'summit_id']);
     expect(dbBody.initial_data_source.properties.Company).toEqual({ title: {} });
   });
 });
@@ -71,7 +71,7 @@ describe('notionTarget', () => {
       Company: { title: [{ text: { content: 'Acme' } }] },
       Date: { date: { start: '2026-10-23' } },
       Posting: { url: 'https://jobs.lever.co/acme/1' },
-      clerk_id: { rich_text: [{ text: { content: 'a1' } }] },
+      summit_id: { rich_text: [{ text: { content: 'a1' } }] },
       Resume: { files: [{ type: 'file_upload', file_upload: { id: 'up-1' }, name: 'jane-doe-resume-acme.pdf' }] },
     });
     expect(calls.some((c) => c.url === 'https://api.notion.com/v1/file_uploads/up-1/send' && c.body instanceof FormData)).toBe(true);

@@ -19,7 +19,7 @@ export function AppShell({ initialTab = 'memory' }: { initialTab?: Tab }) {
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-3xl items-center gap-6 px-4 py-3">
           <Wordmark />
-          <nav role="tablist" aria-label="clerk" className="flex gap-1">
+          <nav role="tablist" aria-label="summit" className="flex gap-1">
             {TABS.map((t) => (
               <button
                 key={t.id}

@@ -8,7 +8,7 @@ import { StepFrame } from './StepFrame';
 
 const EMPTY: Profile = { firstName: '', lastName: '', email: '', phone: '', city: '', country: '' };
 
-/** The details clerk puts into application forms. Shared by setup and Settings. */
+/** The details summit puts into application forms. Shared by setup and Settings. */
 export function ProfileForm({ onSaved, submitLabel }: { onSaved: () => void; submitLabel: string }) {
   const [p, setP] = useState<Profile>(EMPTY);
   const [countries, setCountries] = useState('');
@@ -52,7 +52,7 @@ export function ProfileForm({ onSaved, submitLabel }: { onSaved: () => void; sub
       <Field label="Portfolio or website" value={p.portfolio ?? ''} onChange={set('portfolio')} />
       <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-2.5">
         <legend className="px-1 text-[12px] font-medium">Work authorization (optional)</legend>
-        <Field label="Countries you can work in" value={countries} onChange={(e) => setCountries(e.target.value)} placeholder="Germany, Netherlands" hint="clerk answers a work-authorization question only when it names one of these countries, and marks the answer for you to check. Everything else is left for you." />
+        <Field label="Countries you can work in" value={countries} onChange={(e) => setCountries(e.target.value)} placeholder="Germany, Netherlands" hint="summit answers a work-authorization question only when it names one of these countries, and marks the answer for you to check. Everything else is left for you." />
         <label className="flex items-center gap-2 text-[12.5px]">
           <input type="checkbox" className="accent-clay" checked={sponsorship} onChange={(e) => setSponsorship(e.target.checked)} />I need visa sponsorship
         </label>
@@ -66,7 +66,7 @@ export function ProfileForm({ onSaved, submitLabel }: { onSaved: () => void; sub
 
 export function ProfileStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   return (
-    <StepFrame step="profile" title="Your details" intro="clerk fills these into application forms and puts them on your resume." footer={<Button onClick={onBack}>Back</Button>}>
+    <StepFrame step="profile" title="Your details" intro="summit fills these into application forms and puts them on your resume." footer={<Button onClick={onBack}>Back</Button>}>
       <ProfileForm onSaved={onNext} submitLabel="Save and continue" />
     </StepFrame>
   );

@@ -1,4 +1,4 @@
-// Notion: a "clerk" page with an Applications database and pages for the memory files (spec §9).
+// Notion: a "summit" page with an Applications database and pages for the memory files (spec §9).
 // Uses an internal-integration token the user pastes; Notion's public OAuth would need a server.
 import { netFetch } from '../net';
 import { db } from '../storage/db';
@@ -23,7 +23,7 @@ async function request(token: string, method: string, path: string, body?: unkno
     },
     ...(body !== undefined ? { body: isForm ? body : JSON.stringify(body) } : {}),
   });
-  if (res.status === 401 || res.status === 403) throw new SyncReconnectError('Notion rejected clerk\'s token. Paste a new integration token in settings.');
+  if (res.status === 401 || res.status === 403) throw new SyncReconnectError('Notion rejected summit\'s token. Paste a new integration token in settings.');
   if (res.status === 429 && !retried) {
     const wait = Math.min(Number(res.headers.get('Retry-After') ?? '1') || 1, 10);
     await new Promise((r) => setTimeout(r, wait * 1000));
@@ -44,12 +44,12 @@ export async function listShareablePages(token: string): Promise<{ id: string; t
 }
 
 export async function setupNotion(token: string, parentPageId: string): Promise<{ rootPageId: string; databaseId: string; dataSourceId: string }> {
-  const root = await request(token, 'POST', '/pages', { parent: { page_id: parentPageId }, properties: { title: { title: text('clerk') } } });
+  const root = await request(token, 'POST', '/pages', { parent: { page_id: parentPageId }, properties: { title: { title: text('summit') } } });
   const database = await request(token, 'POST', '/databases', {
     parent: { type: 'page_id', page_id: root.id },
     title: text('Applications'),
     initial_data_source: {
-      properties: { Company: { title: {} }, Role: { rich_text: {} }, Date: { date: {} }, Posting: { url: {} }, Resume: { files: {} }, clerk_id: { rich_text: {} } },
+      properties: { Company: { title: {} }, Role: { rich_text: {} }, Date: { date: {} }, Posting: { url: {} }, Resume: { files: {} }, summit_id: { rich_text: {} } },
     },
   });
   let dataSources = database.data_sources as { id: string }[] | undefined;
@@ -122,7 +122,7 @@ async function syncApplications(token: string, dataSourceId: string, changedPdfs
       Role: { rich_text: text(a.role) },
       Date: { date: { start: a.preparedAt } },
       Posting: { url: a.postingUrl },
-      clerk_id: { rich_text: text(a.id) },
+      summit_id: { rich_text: text(a.id) },
     };
     if (attach) properties.Resume = { files: [{ type: 'file_upload', file_upload: { id: await uploadPdf(token, pdfName!, v!.pdf!) }, name: pdfName }] };
     if (pageId) await request(token, 'PATCH', `/pages/${pageId}`, { properties });
@@ -141,7 +141,7 @@ export const notionTarget: SyncTarget = {
   },
   async push(changed) {
     const n = (await syncSettings.getValue()).notion;
-    if (!n.token || !n.rootPageId || !n.dataSourceId) throw new SyncReconnectError('Finish connecting Notion in clerk\'s settings.');
+    if (!n.token || !n.rootPageId || !n.dataSourceId) throw new SyncReconnectError('Finish connecting Notion in summit\'s settings.');
     for (const f of changed.filter((c) => c.path.startsWith('memory/'))) await syncMemoryPage(n.token, n.rootPageId, f);
     const pdfs = new Set(changed.filter((c) => c.path.startsWith('resumes/') && c.path.endsWith('.pdf')).map((c) => c.path));
     if (pdfs.size || changed.some((c) => c.path === 'applications.csv')) await syncApplications(n.token, n.dataSourceId, pdfs);

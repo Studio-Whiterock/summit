@@ -1,4 +1,4 @@
-// Google Drive with the drive.file scope: clerk can only see the files it created, in a "clerk" folder.
+// Google Drive with the drive.file scope: summit can only see the files it created, in a "summit" folder.
 import { netFetch } from '../net';
 import { db } from '../storage/db';
 import { sync as syncSettings } from '../storage/settings';
@@ -7,7 +7,7 @@ import { SyncReconnectError, type SyncFile, type SyncTarget } from './types';
 const API = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const FOLDER = 'application/vnd.google-apps.folder';
-const ROOT = 'clerk';
+const ROOT = 'summit';
 
 async function token(interactive = false): Promise<string> {
   try {
@@ -17,7 +17,7 @@ async function token(interactive = false): Promise<string> {
   } catch {
     // fall through
   }
-  throw new SyncReconnectError('Sign in to Google Drive again in clerk\'s settings.');
+  throw new SyncReconnectError('Sign in to Google Drive again in summit\'s settings.');
 }
 
 /** Signs in (with Chrome's account picker) and turns Drive sync on. Call from a click. */
@@ -43,7 +43,7 @@ async function call(url: string, init: { method: string; headers?: Record<string
       t = await token();
       continue;
     }
-    if (res.status === 401) throw new SyncReconnectError('Google Drive signed clerk out. Connect Drive again.');
+    if (res.status === 401) throw new SyncReconnectError('Google Drive signed summit out. Connect Drive again.');
     if (!res.ok) throw new DriveHttpError(res.status);
     return res.json().catch(() => ({}));
   }
@@ -77,7 +77,7 @@ const folderOf = (f: SyncFile) => [ROOT, ...f.path.split('/').slice(0, -1)].join
 
 async function create(f: SyncFile): Promise<void> {
   const parent = await ensureFolder(folderOf(f));
-  const boundary = `clerk-${crypto.randomUUID()}`;
+  const boundary = `summit-${crypto.randomUUID()}`;
   const meta = JSON.stringify({ name: f.path.split('/').pop(), parents: [parent], mimeType: f.mime });
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n`,

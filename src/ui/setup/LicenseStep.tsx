@@ -31,7 +31,7 @@ export function LicenseStep({ onNext }: { onNext: () => void }) {
   return (
     <StepFrame
       step="license"
-      title="Activate clerk"
+      title="Activate summit"
       intro="Paste your license key. No key yet? Start a free 30-day trial and you'll get one by email."
       footer={
         <Button variant="primary" className="flex-1" disabled={!active} onClick={onNext}>
@@ -51,7 +51,7 @@ export function LicenseStep({ onNext }: { onNext: () => void }) {
         )}
         {config.buyUrl && (
           <a className="text-[12.5px] text-clay underline-offset-2 hover:underline" href={config.buyUrl} target="_blank" rel="noreferrer">
-            Buy clerk
+            Buy summit
           </a>
         )}
       </div>

@@ -1,8 +1,8 @@
-# clerk
+# summit
 
 A Chrome extension that tailors your resume to the job you're looking at. It stays truthful and keeps your data in your hands.
 
-> **Status:** in development. Design and plan are in `docs/superpowers/`. "clerk" is a working title.
+> **Status:** in development. Design and plan are in `docs/superpowers/`.
 
 ## What it does
 
@@ -10,17 +10,17 @@ A Chrome extension that tailors your resume to the job you're looking at. It sta
 2. **Shows how you match.** Requirements are sorted into must-have, strongly desired and nice-to-have, each with the evidence from your resume.
 3. **Asks about gaps** it can't settle ("Have you used Rust?"). It saves your answers, so it never asks the same thing twice.
 4. **Writes a tailored resume** as editable Markdown and an ATS-friendly PDF made of real text. You approve it or ask for changes until it's right.
-5. **Fills the application form** on supported sites: your details and the resume upload. It marks what you should check and what's left for you. **You press Submit, never clerk.**
+5. **Fills the application form** on supported sites: your details and the resume upload. It marks what you should check and what's left for you. **You press Submit, never summit.**
 6. **Keeps a log** of where you applied, and syncs your memory, resumes and log to **your** Google Drive, Obsidian vault or Notion.
 
 The more you use it, the less it asks: every answer and correction goes into your personal facts ledger.
 
 ## Principles
 
-- **It never invents experience.** clerk is built on the [tailored-resume](https://github.com/emrekgn/tailored-resume-skill) skill and its honesty rules. Rewording is fine; overstating is not.
-- **Local first.** There is no clerk server. Your resumes, memory and keys stay in Chrome on your machine, plus whatever destinations you choose to sync to.
+- **It never invents experience.** summit is built on the [tailored-resume](https://github.com/emrekgn/tailored-resume-skill) skill and its honesty rules. Rewording is fine; overstating is not.
+- **Local first.** There is no summit server. Your resumes, memory and keys stay in Chrome on your machine, plus whatever destinations you choose to sync to.
 - **Bring your own AI key.** It works with OpenAI, Anthropic (Claude), Google Gemini or xAI (Grok). Requests go straight from your browser to that provider.
-- **A human stays in the loop.** clerk prepares the application, and you review it and submit it yourself. On LinkedIn and similar boards it only reads the posting.
+- **A human stays in the loop.** summit prepares the application, and you review it and submit it yourself. On LinkedIn and similar boards it only reads the posting.
 
 ## Pricing
 
@@ -36,15 +36,15 @@ cp .env.example .env    # Lemon Squeezy ids, Google OAuth client id, dev manifes
 pnpm dev                # opens Chrome with the extension loaded and auto-reloading
 pnpm test
 pnpm build              # load .output/chrome-mv3 via chrome://extensions → Load unpacked
-pnpm zip                # Chrome Web Store package (.output/clerk-<version>-chrome.zip)
+pnpm zip                # Chrome Web Store package (.output/summit-<version>-chrome.zip)
 ```
 
-Project layout, task order and conventions are in `docs/superpowers/plans/2026-10-23-clerk-v1.md` and `CLAUDE.md`.
+Project layout, task order and conventions are in `docs/superpowers/plans/2026-10-23-summit-v1.md` and `CLAUDE.md`.
 
 ## Docs
 
-- Design spec: `docs/superpowers/specs/2026-10-23-clerk-design.md`
-- Implementation plan: `docs/superpowers/plans/2026-10-23-clerk-v1.md`
+- Design spec: `docs/superpowers/specs/2026-10-23-summit-design.md`
+- Implementation plan: `docs/superpowers/plans/2026-10-23-summit-v1.md`
 - Privacy policy (to host publicly): `docs/privacy-policy.md`
 - Chrome Web Store listing and permission justifications: `docs/store-listing.md`
 - Manual test checklist: `docs/manual-test-checklist.md`

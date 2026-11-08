@@ -26,7 +26,7 @@ tests/**/__output__/
 !tests/fixtures/**/*.pdf
 facts.md
 base-resume*.md
-clerk-export*.zip
+summit-export*.zip
 
 # Editors and OS
 .vscode/*

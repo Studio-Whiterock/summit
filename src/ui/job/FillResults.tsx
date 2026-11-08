@@ -25,7 +25,7 @@ export function FillResults({ reports }: { reports: FieldReport[] }) {
           </li>
         ))}
       </ul>
-      <p className="text-[11.5px] text-muted">Check the page, finish the fields marked for you, then press the site's own submit button. clerk never submits.</p>
+      <p className="text-[11.5px] text-muted">Check the page, finish the fields marked for you, then press the site's own submit button. summit never submits.</p>
     </>
   );
 }

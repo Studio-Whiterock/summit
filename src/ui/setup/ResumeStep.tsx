@@ -76,7 +76,7 @@ export function BaseResumeImport({ onApproved, fixedLanguage }: { onApproved: ()
             Supporting documents (optional)
           </label>
           <input id="supporting-files" type="file" multiple accept={ACCEPT} onChange={(e) => setExtras(Array.from(e.target.files ?? []))} className="text-[12.5px]" />
-          <span className="text-[11.5px] text-muted">GitHub or project READMEs, an older resume. clerk uses them as evidence, never to invent claims.</span>
+          <span className="text-[11.5px] text-muted">GitHub or project READMEs, an older resume. summit uses them as evidence, never to invent claims.</span>
         </div>
         {error && <Banner tone="error">{error}</Banner>}
         <Button variant="accent" busy={busy} disabled={!file} onClick={convert}>
@@ -135,7 +135,7 @@ export function ResumeStep({ onNext, onBack }: { onNext: () => void; onBack: () 
     <StepFrame
       step="resume"
       title="Your base resume"
-      intro="clerk converts your resume into its working format without tailoring it, then every application starts from this copy."
+      intro="summit converts your resume into its working format without tailoring it, then every application starts from this copy."
       footer={<Button onClick={onBack}>Back</Button>}
     >
       <BaseResumeImport onApproved={onNext} />

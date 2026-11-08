@@ -65,9 +65,9 @@ const SITE_NAMES: Record<SiteId, string> = {
 };
 
 const LOCKED: Record<Exclude<Gate['reason'], 'ok' | 'grace'>, string> = {
-  expired: 'Your clerk license has expired. Buy clerk to keep tailoring. Your data, export and sync still work.',
-  no_license: "clerk isn't activated on this device. Add a license key in Settings.",
-  recheck_needed: "clerk hasn't been able to check your license for 30 days. Connect to the internet and re-check it.",
+  expired: 'Your summit license has expired. Buy summit to keep tailoring. Your data, export and sync still work.',
+  no_license: "summit isn't activated on this device. Add a license key in Settings.",
+  recheck_needed: "summit hasn't been able to check your license for 30 days. Connect to the internet and re-check it.",
   disabled: 'This license key has been disabled. Contact support or buy a new key.',
 };
 
@@ -80,7 +80,7 @@ function LockedBanner({ gate, actions }: { gate: Gate; actions: JobActions }) {
       action={
         <div className="flex flex-col gap-1">
           <Button variant="accent" onClick={actions.buy}>
-            Buy clerk
+            Buy summit
           </Button>
           <Button onClick={actions.recheck}>Re-check license</Button>
         </div>
@@ -95,7 +95,7 @@ function PasteBox({ onPaste }: { onPaste: (text: string) => void }) {
   const [text, setText] = useState('');
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[12.5px] text-muted">clerk couldn't find a job posting on this page. Paste the posting text instead.</p>
+      <p className="text-[12.5px] text-muted">summit couldn't find a job posting on this page. Paste the posting text instead.</p>
       <label htmlFor="paste-posting" className="text-[12px] font-medium">
         Paste the job posting
       </label>
@@ -227,7 +227,7 @@ export function JobView(p: JobViewProps) {
           ) : (
             <p className="text-[12.5px] text-muted">
               {p.needsStart
-                ? 'clerk reads this posting and matches it to your experience when you ask. That uses your AI provider.'
+                ? 'summit reads this posting and matches it to your experience when you ask. That uses your AI provider.'
                 : ctx.step === 'read'
                   ? 'Reading the posting…'
                   : ctx.step === 'extracted'
@@ -266,7 +266,7 @@ export function JobView(p: JobViewProps) {
           <ResumeReview variant={variant} review={ctx.review} busy={busy === 'writing'} savedFacts={p.savedFacts} baseMarkdown={p.baseMarkdown} onRequest={(t) => actions.write(t)} />
         ) : (
           <p className="text-[12.5px] text-muted">
-            {busy === 'writing' ? 'Writing your tailored resume and checking every claim against your sources…' : `clerk writes a resume for this job from your base resume${cov ? ` and checks every claim against your sources` : ''}.`}
+            {busy === 'writing' ? 'Writing your tailored resume and checking every claim against your sources…' : `summit writes a resume for this job from your base resume${cov ? ` and checks every claim against your sources` : ''}.`}
           </p>
         )}
       </Section>
@@ -292,7 +292,7 @@ export function JobView(p: JobViewProps) {
         <Section n={4} title="Apply" state={fillState}>
           <p className="text-[12.5px] text-muted">
             {isReadOnly(ctx.site)
-              ? `clerk doesn't fill forms on ${SITE_NAMES[ctx.site]}. Download the PDF and attach it yourself. If you choose "Apply on company website", clerk can fill that form.`
+              ? `summit doesn't fill forms on ${SITE_NAMES[ctx.site]}. Download the PDF and attach it yourself. If you choose "Apply on company website", summit can fill that form.`
               : 'Download the PDF or copy the text and add it to the application yourself.'}
           </p>
         </Section>
