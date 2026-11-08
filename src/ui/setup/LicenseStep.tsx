@@ -55,6 +55,7 @@ export function LicenseStep({ onNext }: { onNext: () => void }) {
           </a>
         )}
       </div>
+      {import.meta.env.DEV && <p className="text-[11.5px] text-muted">Dev build: use dev-lifetime or dev-trial to skip Lemon Squeezy.</p>}
       {error && <Banner tone="error">{error}</Banner>}
       {active && (
         <Banner tone="ok">

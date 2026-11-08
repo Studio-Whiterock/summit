@@ -7,6 +7,7 @@ vi.mock('../../src/config', () => ({
 
 const { activate, deactivate, gate, LicenseError, revalidateIfDue, validate } = await import('../../src/lib/license/lemon');
 const { license } = await import('../../src/lib/storage/settings');
+const { config } = await import('../../src/config');
 
 const DAY = 86_400_000;
 const NOW = new Date('2026-10-23T12:00:00Z');
@@ -51,12 +52,37 @@ describe('activate', () => {
     expect(await activate('KEY-1')).toMatchObject({ kind: 'trial', expiresAt: '2026-11-22T12:00:00.000000Z' });
   });
 
-  it("rejects keys from another store and frees the activation of another product of this store", async () => {
-    stub([200, lsBody({ store_id: 5 })]);
-    await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'wrong_product' });
-    const f = stub([200, lsBody({ product_id: 999 })], [200, { deactivated: true }]);
+  it.each([
+    ['another store', { store_id: 5 }],
+    ['another product of this store', { product_id: 999 }],
+  ])('rejects a key from %s and frees the activation it just used', async (_name, over) => {
+    const f = stub([200, lsBody(over)], [200, { deactivated: true }]);
     await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'wrong_product' });
     expect(f.mock.calls[1]![0]).toBe('https://api.lemonsqueezy.com/v1/licenses/deactivate');
+    expect(String(f.mock.calls[1]![1].body)).toBe('license_key=KEY-1&instance_id=inst-1');
+  });
+
+  it('still reports the wrong product when freeing the activation fails', async () => {
+    const f = stub([200, lsBody({ store_id: 5 })]);
+    f.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'wrong_product' });
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['no store id', { lsStoreId: 0 }],
+    ['no product ids', { lsPaidProductId: 0, lsTrialProductId: 0 }],
+  ])('refuses before any network call when the build has %s', async (_name, over) => {
+    const saved = { ...config };
+    Object.assign(config, over);
+    try {
+      const f = stub();
+      await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'not_configured', message: 'This build has no Lemon Squeezy ids. Set them in .env and rebuild.' });
+      expect(f).not.toHaveBeenCalled();
+      expect((await activate('dev-trial')).kind).toBe('trial');
+    } finally {
+      Object.assign(config, saved);
+    }
   });
 
   it('explains the activation limit with the number of devices', async () => {
@@ -140,6 +166,19 @@ describe('revalidateIfDue', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await revalidateIfDue(NOW);
     expect(await license.getValue()).toEqual(stored);
+  });
+});
+
+describe('dev keys (import.meta.env.DEV, true under Vitest)', () => {
+  it('activates, re-checks and removes dev-trial without any network call', async () => {
+    const f = stub();
+    const state = await activate(' dev-trial ');
+    expect(state).toMatchObject({ kind: 'trial', status: 'active', instanceId: 'dev', expiresAt: new Date(NOW.getTime() + 30 * DAY).toISOString() });
+    expect((await activate('dev-lifetime')).kind).toBe('paid');
+    vi.setSystemTime(NOW.getTime() + 8 * DAY);
+    expect((await validate(state)).lastValidatedAt).toBe(new Date().toISOString());
+    await deactivate(state);
+    expect(f).not.toHaveBeenCalled();
   });
 });
 

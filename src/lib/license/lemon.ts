@@ -13,7 +13,7 @@ const DAY = 86_400_000;
 
 export class LicenseError extends Error {
   constructor(
-    readonly kind: 'invalid' | 'limit' | 'wrong_product' | 'network',
+    readonly kind: 'invalid' | 'limit' | 'wrong_product' | 'network' | 'not_configured',
     message: string,
   ) {
     super(message);
@@ -61,8 +61,27 @@ function kindOf(meta: LsResponse['meta']): LicenseState['kind'] | null {
   return null;
 }
 
+// Dev builds only (`pnpm dev`): `dev-lifetime` / `dev-trial` activate offline, with no Lemon Squeezy call.
+// ponytail: every use sits behind `import.meta.env.DEV`, so production builds drop it entirely.
+const DEV_INSTANCE = 'dev';
+
 export async function activate(rawKey: string): Promise<LicenseState> {
   const key = rawKey.trim();
+  if (import.meta.env.DEV && (key === 'dev-lifetime' || key === 'dev-trial')) {
+    const now = Date.now();
+    return {
+      key,
+      instanceId: DEV_INSTANCE,
+      kind: key === 'dev-trial' ? 'trial' : 'paid',
+      expiresAt: key === 'dev-trial' ? new Date(now + 30 * DAY).toISOString() : null,
+      lastValidatedAt: new Date(now).toISOString(),
+      status: 'active',
+    };
+  }
+  // Without the ids every key would be "not for summit", and each try would still use up an activation.
+  if (!config.lsStoreId || (!config.lsPaidProductId && !config.lsTrialProductId)) {
+    throw new LicenseError('not_configured', 'This build has no Lemon Squeezy ids. Set them in .env and rebuild.');
+  }
   const body = await post('activate', { license_key: key, instance_name: INSTANCE_NAME });
   if (!body.activated || !body.instance) {
     if (/activation limit/i.test(body.error ?? '')) {
@@ -73,8 +92,8 @@ export async function activate(rawKey: string): Promise<LicenseState> {
   }
   const kind = kindOf(body.meta);
   if (!kind) {
-    // Free the activation we just used if the key belongs to another product of this store.
-    if (body.meta?.store_id === config.lsStoreId) await post('deactivate', { license_key: key, instance_id: body.instance.id }).catch(() => {});
+    // Free the activation we just used: a trial key only has one.
+    await post('deactivate', { license_key: key, instance_id: body.instance.id }).catch(() => {});
     throw new LicenseError('wrong_product', "That key isn't for summit.");
   }
   return {
@@ -88,6 +107,7 @@ export async function activate(rawKey: string): Promise<LicenseState> {
 }
 
 export async function validate(state: LicenseState): Promise<LicenseState> {
+  if (import.meta.env.DEV && state.instanceId === DEV_INSTANCE) return { ...state, lastValidatedAt: new Date().toISOString() };
   const body = await post('validate', { license_key: state.key, instance_id: state.instanceId });
   if (typeof body.valid !== 'boolean') throw unreachable();
   if (!body.license_key) return { ...state, status: 'inactive', lastValidatedAt: new Date().toISOString() };
@@ -100,6 +120,7 @@ export async function validate(state: LicenseState): Promise<LicenseState> {
 }
 
 export async function deactivate(state: LicenseState): Promise<void> {
+  if (import.meta.env.DEV && state.instanceId === DEV_INSTANCE) return;
   await post('deactivate', { license_key: state.key, instance_id: state.instanceId });
 }
 
