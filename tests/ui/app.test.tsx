@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const requestSync = vi.fn();
 vi.mock('../../src/lib/sync/queue', () => ({ requestSync, runSync: vi.fn(), syncStatus: vi.fn(async () => ({ drive: { state: 'off' }, obsidian: { state: 'off' }, notion: { state: 'off' } })) }));
 vi.mock('../../src/lib/resume/pdf', () => ({ renderResumePdf: vi.fn(async () => new Uint8Array([37])) }));
+vi.mock('../../src/config', () => ({ config: { lsStoreId: 77, lsPaidProductId: 100, lsTrialProductId: 200, buyUrl: '', trialUrl: '', googleClientId: '' } }));
+const activate = vi.fn();
+vi.mock('../../src/lib/license/lemon', async (original) => ({ ...(await original<typeof import('../../src/lib/license/lemon')>()), activate }));
 
 const { AppShell } = await import('../../src/ui/app/AppShell');
 const { db } = await import('../../src/lib/storage/db');
@@ -108,5 +111,29 @@ describe('Settings', () => {
     expect(button).toBeDisabled();
     await userEvent.type(screen.getByLabelText('Type delete to confirm'), 'e');
     expect(button).toBeEnabled();
+  });
+
+  it('activates a license key right here when this device has none', async () => {
+    activate.mockResolvedValue({ key: 'K', instanceId: 'i', kind: 'paid', expiresAt: null, lastValidatedAt: '2026-10-23T00:00:00Z', status: 'active' });
+    render(<AppShell initialTab="settings" />);
+    expect(await screen.findByText('No license on this device. Paste your key to activate summit.')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('License key'), 'K');
+    await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
+    expect(await screen.findByText('Lifetime')).toBeInTheDocument();
+    expect(activate).toHaveBeenCalledWith('K');
+    expect((await license.getValue())?.key).toBe('K');
+  });
+
+  it('offers to activate again when this device was removed from the license', async () => {
+    await license.setValue({ key: 'k', instanceId: 'i', kind: 'paid', expiresAt: null, lastValidatedAt: '2026-10-23T00:00:00Z', status: 'inactive' });
+    render(<AppShell initialTab="settings" />);
+    expect(await screen.findByText('This device was removed from the license. Paste a key to activate it again.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Activate' })).toBeDisabled();
+  });
+
+  it("turns off Google Drive when the build has no OAuth client id", async () => {
+    render(<AppShell initialTab="settings" />);
+    expect(await screen.findByRole('button', { name: 'Connect Google Drive' })).toBeDisabled();
+    expect(screen.getByText("Drive sync isn't set up in this build.")).toBeInTheDocument();
   });
 });

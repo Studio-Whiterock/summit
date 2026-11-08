@@ -10,14 +10,16 @@ const FOLDER = 'application/vnd.google-apps.folder';
 const ROOT = 'summit';
 
 async function token(interactive = false): Promise<string> {
+  let reason = '';
   try {
     const res = (await browser.identity.getAuthToken({ interactive })) as { token?: string } | string | undefined;
     const t = typeof res === 'string' ? res : res?.token;
     if (t) return t;
-  } catch {
-    // fall through
+  } catch (e) {
+    // Chrome's reason (a bad OAuth client id, a declined sign-in) makes this diagnosable. It never holds a token.
+    reason = ` Chrome said: ${e instanceof Error ? e.message : String(e)}`;
   }
-  throw new SyncReconnectError('Sign in to Google Drive again in summit\'s settings.');
+  throw new SyncReconnectError(`Sign in to Google Drive again in summit's settings.${reason}`);
 }
 
 /** Signs in (with Chrome's account picker) and turns Drive sync on. Call from a click. */

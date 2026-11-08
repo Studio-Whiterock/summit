@@ -109,6 +109,17 @@ describe('JobView', () => {
     expect(screen.getByRole('button', { name: 'Tailor resume' })).toBeDisabled();
   });
 
+  it('sends a device without a license to Settings, and hides Buy when the build has no checkout link', async () => {
+    const openSettings = vi.fn();
+    const a = { ...actions(), buy: undefined, openSettings };
+    render(<JobView ctx={base} gate={{ canTailor: false, reason: 'no_license' }} actions={a} busy={null} error={null} />);
+    expect(screen.getByRole('alert')).toHaveTextContent("summit isn't activated on this device. Add a license key in Settings.");
+    expect(screen.queryByRole('button', { name: 'Buy summit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Re-check license' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Open Settings' }));
+    expect(openSettings).toHaveBeenCalled();
+  });
+
   it('shows a failed step with its message and a retry', async () => {
     const { a } = view({ ctx: { ...base, step: 'extracted', evidence: undefined, questions: undefined, error: { step: 'extracted', kind: 'rate_limit', message: 'Anthropic is limiting requests right now.' } } });
     expect(screen.getByRole('alert')).toHaveTextContent('Anthropic is limiting requests right now.');

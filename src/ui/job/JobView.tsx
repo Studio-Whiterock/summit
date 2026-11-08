@@ -28,7 +28,8 @@ export interface JobActions {
   copyText(): void;
   updateOthers(): void;
   dismissOthers(): void;
-  buy(): void;
+  /** Missing when the build has no checkout link. */
+  buy?(): void;
   recheck(): void;
   closeJob(): void;
   openSettings?(): void;
@@ -79,10 +80,16 @@ function LockedBanner({ gate, actions }: { gate: Gate; actions: JobActions }) {
       tone="error"
       action={
         <div className="flex flex-col gap-1">
-          <Button variant="accent" onClick={actions.buy}>
-            Buy summit
-          </Button>
-          <Button onClick={actions.recheck}>Re-check license</Button>
+          {actions.buy && (
+            <Button variant="accent" onClick={actions.buy}>
+              Buy summit
+            </Button>
+          )}
+          {gate.reason === 'no_license' && actions.openSettings ? (
+            <Button onClick={actions.openSettings}>Open Settings</Button>
+          ) : (
+            <Button onClick={actions.recheck}>Re-check license</Button>
+          )}
         </div>
       }
     >

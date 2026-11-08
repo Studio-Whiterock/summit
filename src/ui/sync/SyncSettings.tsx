@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { config } from '../../config';
 import { sync as syncItem } from '../../lib/storage/settings';
 import { connectDrive } from '../../lib/sync/drive';
 import { listShareablePages, setupNotion } from '../../lib/sync/notion';
@@ -71,11 +72,13 @@ export function SyncSettings() {
             Turn off
           </Button>
         ) : (
-          <Button variant="accent" busy={busy === 'drive'} onClick={() => run('drive', connectDrive)}>
+          <Button variant="accent" busy={busy === 'drive'} disabled={!config.googleClientId} onClick={() => run('drive', connectDrive)}>
             Connect Google Drive
           </Button>
         )}
-        <span className="text-[11.5px] text-muted">Files go into a "summit" folder. summit can only see files it created.</span>
+        <span className="text-[11.5px] text-muted">
+          {config.googleClientId ? 'Files go into a "summit" folder. summit can only see files it created.' : "Drive sync isn't set up in this build."}
+        </span>
       </Row>
       <Row title="Obsidian" status={status.obsidian}>
         {settings.obsidian.enabled && <span className="text-[12.5px]">Folder: {settings.obsidian.folderName}</span>}

@@ -98,7 +98,9 @@ describe('driveTarget', () => {
   it('asks to reconnect when Chrome has no token for summit', async () => {
     identity.getAuthToken.mockRejectedValue(new Error('The user is not signed in.'));
     driveFetch();
-    await expect(driveTarget.push(files, files)).rejects.toBeInstanceOf(SyncReconnectError);
+    const err = await driveTarget.push(files, files).catch((e) => e);
+    expect(err).toBeInstanceOf(SyncReconnectError);
+    expect(err.message).toBe("Sign in to Google Drive again in summit's settings. Chrome said: The user is not signed in.");
     expect(await driveTarget.status()).toBe('needs_reconnect');
     expect(identity.getAuthToken).toHaveBeenCalledWith({ interactive: false });
   });

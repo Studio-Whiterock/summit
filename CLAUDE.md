@@ -26,7 +26,8 @@ The stack is TypeScript (strict), WXT, React, Tailwind v4, Vitest and pnpm (pinn
 
 ```bash
 pnpm install
-pnpm dev          # WXT dev build with an auto-reloading Chrome
+pnpm dev          # hot-reloading build in .output/chrome-mv3-dev; load it once: chrome://extensions → Developer mode → Load unpacked
+                  # dev builds accept the license keys dev-lifetime / dev-trial (no Lemon Squeezy call)
 pnpm test         # Vitest (happy-dom, fake-indexeddb, wxt/testing fakeBrowser)
 pnpm typecheck
 pnpm build        # -> .output/chrome-mv3 (load unpacked in chrome://extensions)

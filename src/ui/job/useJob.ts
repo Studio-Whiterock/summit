@@ -219,7 +219,7 @@ export function useJob() {
         setOthers([]);
       }),
     dismissOthers: () => setOthers([]),
-    buy: () => void window.open(config.buyUrl, '_blank', 'noreferrer'),
+    buy: config.buyUrl ? () => void window.open(config.buyUrl, '_blank', 'noreferrer') : undefined,
     recheck: () => license && void run(null, async () => setLicense(await validate(license))),
     closeJob: () =>
       jobKey &&
@@ -231,7 +231,7 @@ export function useJob() {
         setCtx(undefined);
         setPage({ kind: 'closed' });
       }),
-    openSettings: () => void browser.tabs.create({ url: browser.runtime.getURL('/app.html') }),
+    openSettings: () => void browser.tabs.create({ url: browser.runtime.getURL('/app.html?tab=settings') }),
   };
 
   const allowSite = async (origin: string) => {

@@ -80,7 +80,7 @@ export async function activate(rawKey: string): Promise<LicenseState> {
   }
   // Without the ids every key would be "not for summit", and each try would still use up an activation.
   if (!config.lsStoreId || (!config.lsPaidProductId && !config.lsTrialProductId)) {
-    throw new LicenseError('not_configured', 'This build has no Lemon Squeezy ids. Set them in .env and rebuild.');
+    throw new LicenseError('not_configured', 'This build is missing its Lemon Squeezy store or product ids. Set them in .env and rebuild.');
   }
   const body = await post('activate', { license_key: key, instance_name: INSTANCE_NAME });
   if (!body.activated || !body.instance) {

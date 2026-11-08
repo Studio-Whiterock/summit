@@ -179,7 +179,7 @@ After rendering, extract the text with pdf.js and check the page count against t
 - **Flow:** use Lemon Squeezy's public License API (`activate`, `validate`, `deactivate`). Store the key, instance id, kind (trial or paid), expiry, and last successful check. Verify that the key belongs to summit's store and one of its two products. Trial and paid are two separate Lemon Squeezy products, told apart by product id.
 - **Re-checks:** every 7 days. If offline, summit keeps working for up to 30 days since the last successful check, then asks to re-check before tailoring again.
 - **Dev builds:** in `pnpm dev` builds only, the keys `dev-lifetime` and `dev-trial` (30 days) activate offline without calling Lemon Squeezy, and re-check and remove skip the network. The code sits behind `import.meta.env.DEV`, so production builds and store zips don't contain it.
-- **Devices:** Settings shows "Remove this device", which deactivates the instance so the user can move their license.
+- **Devices:** Settings shows "Remove this device", which deactivates the instance so the user can move their license. When there is no license on the device, or it was removed, Settings shows a key field to activate one directly.
 - **Known gap, accepted:** someone could create several trial keys with different emails.
 
 ## 11. Security and privacy

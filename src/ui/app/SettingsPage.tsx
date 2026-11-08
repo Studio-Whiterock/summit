@@ -8,6 +8,7 @@ import { Button } from '../components/Button';
 import { Field, Select } from '../components/Field';
 import { longDate } from '../format';
 import { useStorageItem } from '../hooks';
+import { LicenseKeyForm } from '../setup/LicenseStep';
 import { ProfileForm } from '../setup/ProfileStep';
 import { ProviderSettings } from '../setup/ProviderStep';
 import { SyncSettings } from '../sync/SyncSettings';
@@ -26,7 +27,13 @@ function LicenseCard() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (license === undefined) return null;
-  if (!license) return <p className="text-[13px] text-muted">No license on this device. Open the summit side panel to activate one.</p>;
+  if (!license)
+    return (
+      <>
+        <p className="text-[13px] text-muted">No license on this device. Paste your key to activate summit.</p>
+        <LicenseKeyForm />
+      </>
+    );
   const g = gate(license, new Date());
   const act = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -74,6 +81,12 @@ function LicenseCard() {
         </Button>
       </div>
       <p className="text-[11.5px] text-muted">Removing this device frees one of your key's activations so you can use it elsewhere.</p>
+      {license.status === 'inactive' && (
+        <>
+          <p className="text-[13px]">This device was removed from the license. Paste a key to activate it again.</p>
+          <LicenseKeyForm />
+        </>
+      )}
     </>
   );
 }

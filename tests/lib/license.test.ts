@@ -77,7 +77,7 @@ describe('activate', () => {
     Object.assign(config, over);
     try {
       const f = stub();
-      await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'not_configured', message: 'This build has no Lemon Squeezy ids. Set them in .env and rebuild.' });
+      await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'not_configured', message: 'This build is missing its Lemon Squeezy store or product ids. Set them in .env and rebuild.' });
       expect(f).not.toHaveBeenCalled();
       expect((await activate('dev-trial')).kind).toBe('trial');
     } finally {

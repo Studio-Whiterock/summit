@@ -2,8 +2,12 @@ import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
 import { MANIFEST_HOST_PERMISSIONS } from './src/lib/hosts';
 
+// `wxt zip` makes the store package. It builds into its own folder so .output/chrome-mv3 keeps its key.
+const storeZip = process.argv.includes('zip');
+
 export default defineConfig({
   srcDir: 'src',
+  outDirTemplate: storeZip ? '{{browser}}-mv{{manifestVersion}}-store' : undefined,
   modules: ['@wxt-dev/module-react'],
   vite: () => ({ plugins: [tailwindcss()] }),
   manifest: () => ({
@@ -22,7 +26,8 @@ export default defineConfig({
           },
         }
       : {}),
-    // Keeps the extension id stable in development so the Google OAuth client keeps matching.
-    ...(process.env.WXT_MANIFEST_KEY ? { key: process.env.WXT_MANIFEST_KEY } : {}),
+    // Keeps the extension id stable for unpacked builds so the Google OAuth client keeps matching.
+    // Never in the store zip: the store rejects `key` on a new item and assigns its own id.
+    ...(process.env.WXT_MANIFEST_KEY && !storeZip ? { key: process.env.WXT_MANIFEST_KEY } : {}),
   }),
 });

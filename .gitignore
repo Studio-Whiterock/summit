@@ -17,6 +17,7 @@ tests/**/__output__/
 .env
 .env.*
 !.env.example
+*.pem
 
 # Brainstorming companion mockups
 .superpowers/
