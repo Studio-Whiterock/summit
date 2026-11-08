@@ -1,4 +1,7 @@
-// Anthropic Messages API. Structured output is a single forced tool named "respond".
+// Anthropic Messages API. Structured output uses output_config.format (JSON schema); the answer comes back as text.
+// Forced tool_choice is not an option: Sonnet 5.5, Opus 5.5 and Fable 5.1 reject it with a 400.
+// ponytail: older models reject output_config (claude-3-x, Sonnet/Opus 4.0 lack format; Sonnet/Haiku 4.5 lack effort);
+// add per-model gating only if users actually pick those.
 import { AiError, requestJson, type Classifier } from './errors';
 import { DEFAULT_MAX_TOKENS, type Provider } from './types';
 
@@ -20,7 +23,7 @@ const headers = (apiKey: string) => ({
 });
 
 interface MessagesBody {
-  content?: { type: string; text?: string; name?: string; input?: unknown }[];
+  content?: { type: string; text?: string }[];
   stop_reason?: string;
   usage?: { input_tokens?: number; output_tokens?: number };
 }
@@ -49,12 +52,8 @@ export const anthropic: Provider = {
           max_tokens: req.maxTokens ?? DEFAULT_MAX_TOKENS,
           system: req.system,
           messages: req.messages,
-          ...(req.schema
-            ? {
-                tools: [{ name: 'respond', description: `Return the answer as ${req.schema.name}.`, input_schema: req.schema.json }],
-                tool_choice: { type: 'tool', name: 'respond' },
-              }
-            : {}),
+          // medium effort keeps thinking (and the user's bill) down; Sonnet 5.5 defaults to high.
+          output_config: { effort: 'medium', ...(req.schema ? { format: { type: 'json_schema', schema: req.schema.json } } : {}) },
         },
       },
       classify,
@@ -62,11 +61,6 @@ export const anthropic: Provider = {
 
     if (body.stop_reason === 'max_tokens') throw new AiError('bad_response', 'The answer was cut off (max_tokens).', { truncated: true });
     const usage = { inputTokens: body.usage?.input_tokens ?? 0, outputTokens: body.usage?.output_tokens ?? 0 };
-    if (req.schema) {
-      const tool = body.content?.find((c) => c.type === 'tool_use' && c.name === 'respond');
-      if (!tool) throw new AiError('bad_response', 'The model did not return the expected structured answer.');
-      return { text: JSON.stringify(tool.input), usage };
-    }
     const text = (body.content ?? [])
       .filter((c) => c.type === 'text')
       .map((c) => c.text ?? '')

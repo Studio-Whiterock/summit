@@ -67,12 +67,16 @@ describe('OpenAI and xAI (Responses API)', () => {
 
 describe('Anthropic', () => {
   const ok = {
-    content: [{ type: 'tool_use', name: 'respond', input: { a: 'x' } }],
-    stop_reason: 'tool_use',
+    content: [
+      { type: 'thinking', thinking: '' },
+      { type: 'text', text: '{"a":"x"}' },
+    ],
+    stop_reason: 'end_turn',
     usage: { input_tokens: 20, output_tokens: 7 },
   };
 
-  it('forces a single respond tool for structured output and sends the browser-access header', async () => {
+  // Sonnet 5.5 / Opus 5.5 / Fable 5.1 reject forced tool_choice with a 400, so structured output uses output_config.format.
+  it('sends a json_schema output format (no forced tool) and the browser-access header', async () => {
     const f = stubFetch(200, ok);
     const res = await getProvider('anthropic').complete(req, { apiKey: 'sk-ant', model: 'claude-sonnet-5-5' });
     const s = sent(f);
@@ -85,8 +89,7 @@ describe('Anthropic', () => {
       max_tokens: 500,
       system: 'Be honest.',
       messages: [{ role: 'user', content: 'Hi' }],
-      tools: [{ name: 'respond', description: 'Return the answer as answer.', input_schema: schema }],
-      tool_choice: { type: 'tool', name: 'respond' },
+      output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
     });
     expect(JSON.parse(res.text)).toEqual({ a: 'x' });
     expect(res.usage).toEqual({ inputTokens: 20, outputTokens: 7 });
@@ -94,8 +97,10 @@ describe('Anthropic', () => {
 
   it('reads plain text replies when no schema is given', async () => {
     stubFetch(200, { content: [{ type: 'text', text: 'Hello' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } });
+    const f = vi.mocked(fetch);
     const res = await getProvider('anthropic').complete({ system: 's', messages: [{ role: 'user', content: 'x' }] }, { apiKey: 'k', model: 'm' });
     expect(res.text).toBe('Hello');
+    expect(sent(f).body.output_config).toEqual({ effort: 'medium' });
   });
 
   it('maps a low credit balance to no_credit', async () => {
