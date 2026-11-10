@@ -74,6 +74,52 @@ describe.each<[string, SiteId, string[]]>([
   });
 });
 
+describe('MyGreenhouse application dialog (greenhouse-mygreenhouse-form)', () => {
+  const fixture = 'greenhouse-mygreenhouse-form';
+
+  it('finds the standard fields, with the resume as the file MyGreenhouse already attached', () => {
+    const fields = findFields(load(fixture), 'greenhouse');
+    for (const k of ['firstName', 'lastName', 'email', 'phone', 'linkedin'] as const) expect(fields.map((f) => f.key)).toContain(k);
+    const r = fields.filter((f) => f.key === 'resume');
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ label: 'Resume/CV', kind: 'custom', confidence: 'exact' });
+  });
+
+  it('asks the user to remove the attached file, without clicking Remove itself', () => {
+    const doc = load(fixture);
+    const clickSpy = vi.spyOn(HTMLElement.prototype, 'click');
+    const clicks = vi.fn();
+    doc.addEventListener('click', clicks, true);
+    const reports = fillForm(doc, 'greenhouse', profile, resume());
+    const i = findFields(doc, 'greenhouse').findIndex((f) => f.key === 'resume');
+    expect(reports[i]).toMatchObject({ status: 'you', value: 'Remove alex-example-resume.pdf, then Fill again' });
+    expect(replaceResume(doc, 'greenhouse', resume())).toBe(false);
+    expect(clicks).not.toHaveBeenCalled();
+    expect(clickSpy).not.toHaveBeenCalled();
+    clickSpy.mockRestore();
+  });
+
+  it("counts the chip as filled when it is summit's own PDF", () => {
+    const doc = load(fixture);
+    doc.querySelector('[aria-labelledby="upload-label-resume"] .file-upload__filename p')!.textContent = 'jane-doe-resume-acme.pdf';
+    const reports = fillForm(doc, 'greenhouse', profile, resume());
+    const i = findFields(doc, 'greenhouse').findIndex((f) => f.key === 'resume');
+    expect(reports[i]).toMatchObject({ status: 'filled', value: 'jane-doe-resume-acme.pdf' });
+  });
+
+  it('leaves the locked account email alone and flags it, and fills the name', () => {
+    const doc = load(fixture);
+    const email = doc.getElementById('email') as HTMLInputElement;
+    email.value = 'alex@example.com';
+    const reports = fillForm(doc, 'greenhouse', profile, resume());
+    const fields = findFields(doc, 'greenhouse');
+    expect(email.value).toBe('alex@example.com');
+    expect(reports[fields.findIndex((f) => f.key === 'email')]).toMatchObject({ status: 'check', value: 'alex@example.com' });
+    expect((doc.getElementById('first_name') as HTMLInputElement).value).toBe('Jane');
+    expect(reports[fields.findIndex((f) => f.key === 'firstName')]!.status).toBe('filled');
+  });
+});
+
 describe('fill status rules', () => {
   it('marks label-matched and location fields as check', () => {
     const doc = load('lever-form');

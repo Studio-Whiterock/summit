@@ -56,12 +56,13 @@ interface Parts {
   body?: Element | null;
 }
 
+// Company boards (.job__*) and the MyGreenhouse application dialog (.application-*).
 function greenhouse(doc: Document): Parts {
   return {
-    title: text(doc, '.job__title h1, h1.section-header, h1') ?? meta(doc, 'og:title'),
-    company: docTitle(doc).match(/ at (.+)$/)?.[1],
+    title: text(doc, '.job__title h1, h1.section-header, .application-form-header--title, h1') ?? meta(doc, 'og:title'),
+    company: text(doc, '.application-form-header--company-name') ?? docTitle(doc).match(/ at (.+)$/)?.[1],
     location: text(doc, '.job__location'),
-    body: doc.querySelector('.job__description'),
+    body: doc.querySelector('.job__description, .application-description'),
   };
 }
 

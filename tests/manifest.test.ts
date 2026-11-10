@@ -26,6 +26,7 @@ describe('manifest host permissions', () => {
     expect(JOB_SITE_MATCHES).toEqual([
       'https://boards.greenhouse.io/*',
       'https://job-boards.greenhouse.io/*',
+      'https://my.greenhouse.io/*',
       'https://jobs.lever.co/*',
       'https://jobs.eu.lever.co/*',
       'https://jobs.ashbyhq.com/*',

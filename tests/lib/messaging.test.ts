@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { fillActiveTab, readActiveTab, requestOriginPermission } from '../../src/lib/messaging';
+import { detectSite } from '../../src/lib/sites/detect';
 import { profile } from '../../src/lib/storage/settings';
 
 type Exec = (opts: { target: { tabId: number; allFrames?: boolean; frameIds?: number[] }; files?: string[]; func?: unknown; args?: unknown[] }) => Promise<unknown>;
@@ -15,7 +16,7 @@ beforeEach(async () => {
 
 const frame = (frameId: number, url: string, text: string) => ({
   frameId,
-  result: { url, site: url.includes('greenhouse') ? 'greenhouse' : 'generic', read: { text, status: 'ok' } },
+  result: { url, site: detectSite(url), read: { text, status: 'ok' } },
 });
 
 describe('readActiveTab', () => {
@@ -25,8 +26,21 @@ describe('readActiveTab', () => {
       frame(4, 'https://job-boards.greenhouse.io/embed/job_app?for=acme&token=123', 'a long job posting '.repeat(50)),
     ]);
     const r = await readActiveTab();
-    expect(r).toMatchObject({ tabId: 5, tabUrl: 'https://www.acme.com/careers/backend?gh_jid=123', frameId: 4, site: 'greenhouse', url: 'https://job-boards.greenhouse.io/embed/job_app?for=acme&token=123' });
+    expect(r).toMatchObject({ tabId: 5, tabUrl: 'https://www.acme.com/careers/backend?gh_jid=123', frameId: 4, site: 'greenhouse', url: 'https://job-boards.greenhouse.io/embed/job_app?for=acme&token=123', fillable: true });
     expect(exec.mock.calls[0]![0]).toEqual({ target: { tabId: 5, allFrames: true }, files: ['/reader.js'] });
+  });
+
+  it('is fillable when the posting is on the company page but the Greenhouse form is in an embedded frame', async () => {
+    exec.mockResolvedValue([
+      frame(0, 'https://www.acme.com/careers/backend', 'a long job posting '.repeat(50)),
+      frame(4, 'https://job-boards.greenhouse.io/embed/job_app?for=acme&token=123', 'Apply for this job'),
+    ]);
+    expect(await readActiveTab()).toMatchObject({ frameId: 0, site: 'generic', fillable: true });
+  });
+
+  it('is not fillable when no frame is on a supported ATS', async () => {
+    exec.mockResolvedValue([frame(0, 'https://my.greenhouse.io/dashboard', 'a long job posting '.repeat(50))]);
+    expect(await readActiveTab()).toMatchObject({ site: 'generic', fillable: false });
   });
 
   it('asks for permission on a site summit cannot read yet', async () => {

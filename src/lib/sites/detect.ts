@@ -10,6 +10,8 @@ export function detectSite(url: string): SiteId {
   }
   const host = u.hostname;
   if (host === 'boards.greenhouse.io' || host === 'job-boards.greenhouse.io' || u.searchParams.has('gh_jid')) return 'greenhouse';
+  // MyGreenhouse candidate portal: job pages (/jobs/<company>/<id>) carry the application; the dashboard stays generic.
+  if (host === 'my.greenhouse.io' && u.pathname.startsWith('/jobs/')) return 'greenhouse';
   if (host === 'jobs.lever.co' || host === 'jobs.eu.lever.co') return 'lever';
   if (host === 'jobs.ashbyhq.com') return 'ashby';
   if (host.endsWith('.myworkdayjobs.com') || host.endsWith('.myworkdaysite.com')) return 'workday';
@@ -23,6 +25,11 @@ export function isReadOnly(site: SiteId): boolean {
   return site === 'linkedin' || site === 'indeed';
 }
 
+/** Sites with a form adapter: Greenhouse, Lever, Ashby, Workday. */
+export function canFill(site: SiteId): boolean {
+  return site !== 'generic' && !isReadOnly(site);
+}
+
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 export function jobKeyFor(url: string, site: SiteId): string {
@@ -30,7 +37,7 @@ export function jobKeyFor(url: string, site: SiteId): string {
   const generic = `generic:${u.origin}${u.pathname}`;
   switch (site) {
     case 'greenhouse': {
-      const id = u.searchParams.get('gh_jid') ?? u.searchParams.get('token') ?? u.pathname.match(/\/jobs\/(\d+)/)?.[1];
+      const id = u.searchParams.get('gh_jid') ?? u.searchParams.get('token') ?? u.pathname.match(/\/jobs\/(?:[^/]+\/)?(\d+)/)?.[1];
       return id ? `greenhouse:${id}` : generic;
     }
     case 'lever':
