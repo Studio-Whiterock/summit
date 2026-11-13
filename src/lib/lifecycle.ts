@@ -1,11 +1,11 @@
 // Which tab holds which job, so the background can freeze a resume as "sent" when the user leaves the job (spec §7.3),
-// and offer to carry a LinkedIn job over to the company's ATS tab (spec §5.3). State lives in storage.session
+// and offer to carry a LinkedIn (or other unfillable) job over to the company's ATS tab (spec §5.3). State lives in storage.session
 // because the service worker can restart at any time.
 import { storage } from 'wxt/utils/storage';
-import { detectSite, isReadOnly, jobKeyFor } from './sites/detect';
+import { canFill, detectSite, jobKeyFor } from './sites/detect';
+import type { SiteId } from './types';
 
 const CARRY_WINDOW_MS = 10 * 60_000;
-const FILLABLE = new Set(['greenhouse', 'lever', 'ashby', 'workday']);
 
 interface State {
   tabs: Record<string, string>; // tabId → jobKey
@@ -68,12 +68,12 @@ export function createLifecycle(deps: { freezeJob: (jobKey: string) => Promise<v
       });
     },
 
-    /** A LinkedIn/Indeed job whose tab opened this one, if it just landed on an ATS summit can fill. */
+    /** A job summit can't fill (LinkedIn, Indeed, a generic page such as my.greenhouse.io) whose tab opened this one, if it just landed on an ATS summit can fill. */
     async carryOffer(tabId: number, url: string): Promise<{ fromJobKey: string } | null> {
       const o = (await stateItem.getValue()).opened[tabId];
       if (!o || now() - o.at > CARRY_WINDOW_MS) return null;
-      const fromSite = o.fromJobKey.split(':')[0] as Parameters<typeof isReadOnly>[0];
-      if (!isReadOnly(fromSite) || !FILLABLE.has(detectSite(url))) return null;
+      const fromSite = o.fromJobKey.split(':')[0] as SiteId;
+      if (canFill(fromSite) || !canFill(detectSite(url))) return null;
       return { fromJobKey: o.fromJobKey };
     },
 

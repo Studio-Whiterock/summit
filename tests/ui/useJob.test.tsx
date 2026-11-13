@@ -11,7 +11,7 @@ const messaging = {
     const t = { ...active };
     await readDelays.get(t.url);
     if (!t.url.startsWith('https://')) return { notAPage: true as const, tabId: t.tabId, tabUrl: t.url };
-    return { tabId: t.tabId, tabUrl: t.url, frameId: 0, url: t.url, site: 'greenhouse' as const, read: { text: 'posting '.repeat(100), status: 'ok' as const } };
+    return { tabId: t.tabId, tabUrl: t.url, frameId: 0, url: t.url, site: 'greenhouse' as const, read: { text: 'posting '.repeat(100), status: 'ok' as const }, fillable: true };
   }),
   sendToBackground: vi.fn(async () => null),
   onActiveJobChange: vi.fn((cb: (t: { tabId: number; url: string }) => void) => {

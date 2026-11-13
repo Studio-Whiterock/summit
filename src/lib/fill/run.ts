@@ -48,12 +48,19 @@ function markTarget(el: HTMLElement): HTMLElement {
 }
 
 function fillOne(f: DetectedField, profile: Profile, resume: File): { status: FieldStatus; value?: string } {
-  if (f.key === null || f.kind === 'custom' || f.kind === 'checkbox') return { status: 'you' };
-  if (f.key === 'resume') {
-    if (f.kind !== 'file') return { status: 'you' };
+  if (f.key === 'resume' && f.kind === 'file') {
     setFileInput(f.el as HTMLInputElement, resume);
     return { status: f.confidence === 'exact' ? 'filled' : 'check', value: resume.name };
   }
+  if (f.key === 'resume') {
+    // A file the site already shows as attached (a chip, not an input). Removing it takes a click, which summit never does.
+    const attached = f.el.textContent?.trim();
+    if (attached === resume.name) return { status: 'filled', value: attached };
+    return { status: 'you', ...(attached ? { value: `Remove ${attached}, then Fill again` } : {}) };
+  }
+  if (f.key === null || f.kind === 'custom' || f.kind === 'checkbox') return { status: 'you' };
+  // Locked by the site (MyGreenhouse fixes the account email): leave it, but show the user what it says.
+  if ((f.el as HTMLInputElement).disabled) return { status: 'check', ...((f.el as HTMLInputElement).value ? { value: (f.el as HTMLInputElement).value } : {}) };
   const value = f.key === 'workAuth' || f.key === 'sponsorship' ? authAnswer(f.key, f.label, profile) : valueFor(f.key, profile);
   if (!value) return { status: 'you' };
   // Answers summit can't be sure about, and free-form places, are always for the user to look at.

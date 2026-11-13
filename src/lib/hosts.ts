@@ -13,6 +13,7 @@ export const ALLOWED_HOSTS = [
 export const JOB_SITE_MATCHES = [
   'https://boards.greenhouse.io/*',
   'https://job-boards.greenhouse.io/*',
+  'https://my.greenhouse.io/*',
   'https://jobs.lever.co/*',
   'https://jobs.eu.lever.co/*',
   'https://jobs.ashbyhq.com/*',

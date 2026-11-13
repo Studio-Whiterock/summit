@@ -56,7 +56,7 @@ export function JobPage() {
       return (
         <Empty title={`Continue with ${p.from.posting?.title ?? 'this job'}?`} onSettings={j.openSettings}>
           <p className="text-[13px] text-muted">
-            You came here from {p.from.posting?.company ?? 'a job'} on LinkedIn. summit can carry over what it already did, including your resume, and fill this application.
+            You opened this from {p.from.posting?.company ? `the ${p.from.posting.company} posting` : 'a posting summit already worked on'}. summit can carry over what it already did, including your resume, and fill this application.
           </p>
           <div className="flex gap-2">
             <Button variant="accent" onClick={() => void j.acceptCarry(p.tab, p.from)}>

@@ -8,6 +8,7 @@ const load = (name: string) => new DOMParser().parseFromString(readFileSync(`tes
 describe('readPosting on captured pages', () => {
   it.each<[string, SiteId, string, string, string, string]>([
     ['greenhouse-posting', 'greenhouse', 'Account Executive, AI Native', 'Anthropic', 'New York City, NY', 'Anthropic’s mission is to create reliable, interpretable, and steerable AI systems'],
+    ['greenhouse-mygreenhouse-form', 'greenhouse', 'Software Engineer (Backend-Java)', 'Nava PBC', '', 'Nava is a consultancy and public benefit corporation'],
     ['greenhouse-embed-posting', 'greenhouse', 'Account Executive, AI Native', 'Anthropic', 'New York City, NY', 'Anthropic’s mission is to create reliable, interpretable, and steerable AI systems'],
     ['lever-posting', 'lever', 'Administrative Business Partner', 'Palantir Technologies', 'Singapore', 'Palantir builds the world’s leading software for data-driven decisions'],
     ['ashby-posting', 'ashby', 'Research Engineer', 'OpenAI', 'San Francisco', 'you will be considered for Research Engineer roles across all teams at OpenAI'],

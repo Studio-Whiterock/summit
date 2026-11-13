@@ -69,7 +69,14 @@ describe('LinkedIn "Apply on company website" carry-over', () => {
     expect(await l.carryOffer(9, 'https://job-boards.greenhouse.io/nebius/jobs/55')).toBeNull();
   });
 
-  it('only offers from LinkedIn or Indeed jobs, onto sites summit can fill', async () => {
+  it('offers from a generic page summit could not fill, e.g. the my.greenhouse.io dashboard', async () => {
+    const l = life();
+    await l.jobOpened(3, 'generic:https://my.greenhouse.io/dashboard');
+    await l.tabCreated({ id: 9, openerTabId: 3 });
+    expect(await l.carryOffer(9, 'https://job-boards.greenhouse.io/mode/jobs/55')).toEqual({ fromJobKey: 'generic:https://my.greenhouse.io/dashboard' });
+  });
+
+  it('only offers from jobs summit could not fill, onto sites summit can fill', async () => {
     const l = life();
     await l.jobOpened(3, 'lever:abc');
     await l.tabCreated({ id: 9, openerTabId: 3 });

@@ -17,7 +17,6 @@ import {
   type ActiveRead,
 } from '../../lib/messaging';
 import * as job from '../../lib/pipeline/job';
-import { isReadOnly } from '../../lib/sites/detect';
 import { db } from '../../lib/storage/db';
 import { license as licenseItem } from '../../lib/storage/settings';
 import type { JobContext, Variant } from '../../lib/types';
@@ -35,7 +34,7 @@ export type PageState =
   | { kind: 'job'; tab: Tab };
 
 const fileName = (v: Variant) => `${v.fileBase}.pdf`;
-const canFill = (t: Tab) => !isReadOnly(t.site) && t.site !== 'generic';
+const canFill = (t: Tab) => t.fillable;
 
 export function useJob() {
   const [page, setPage] = useState<PageState>({ kind: 'loading' });
@@ -254,7 +253,7 @@ export function useJob() {
     page,
     view:
       ctx && page.kind === 'job'
-        ? { ctx, variant, gate, actions, busy, error, fill, fallback, baseMarkdown, othersToUpdate: others.length, savedFacts, workdayStep, needsStart }
+        ? { ctx, variant, gate, actions, busy, error, fill, fallback, baseMarkdown, othersToUpdate: others.length, savedFacts, workdayStep, needsStart, canFill: !!tab && canFill(tab) }
         : null,
     error,
     reload: load,

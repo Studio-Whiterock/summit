@@ -1,6 +1,6 @@
 // How the side panel talks to the open job page (script injection) and to the background (runtime messages).
 // Only posting text, the profile and the resume PDF cross into the page; API keys never do.
-import { detectSite } from './sites/detect';
+import { canFill, detectSite } from './sites/detect';
 import type { ReadResult } from './sites/readers';
 import { profile as profileItem } from './storage/settings';
 import type { FieldReport } from './fill/types';
@@ -17,9 +17,12 @@ export function sendToBackground<T = unknown>(msg: BackgroundMessage): Promise<T
   return browser.runtime.sendMessage(msg) as Promise<T>;
 }
 
-/** tabUrl is the tab's own address; url and site belong to the frame the posting was read from (e.g. an embedded board). */
+/**
+ * tabUrl is the tab's own address; url and site belong to the frame the posting was read from (e.g. an embedded board).
+ * fillable: some frame is on a site summit fills, e.g. a Greenhouse form embedded in a company careers page (spec §5.3).
+ */
 export type ActiveRead =
-  | { tabId: number; tabUrl: string; frameId: number; url: string; site: SiteId; read: ReadResult }
+  | { tabId: number; tabUrl: string; frameId: number; url: string; site: SiteId; read: ReadResult; fillable: boolean }
   | { needsPermission: string; tabId: number; tabUrl: string }
   | { notAPage: true; tabId?: number; tabUrl?: string };
 
@@ -46,8 +49,12 @@ export async function readActiveTab(): Promise<ActiveRead> {
   const best = results
     .filter((r) => r.result?.read)
     .sort((a, b) => b.result!.read.text.length - a.result!.read.text.length)[0];
-  if (!best?.result) return { ...where, frameId: 0, url: tab.url, site: detectSite(tab.url), read: { text: '', status: 'too_short' } };
-  return { ...where, frameId: best.frameId, url: best.result.url, site: best.result.site, read: best.result.read };
+  const fillable = results.some((r) => r.result && canFill(r.result.site));
+  if (!best?.result) {
+    const site = detectSite(tab.url);
+    return { ...where, frameId: 0, url: tab.url, site, read: { text: '', status: 'too_short' }, fillable: fillable || canFill(site) };
+  }
+  return { ...where, frameId: best.frameId, url: best.result.url, site: best.result.site, read: best.result.read, fillable };
 }
 
 /** Must be called from a click handler: Chrome only shows the permission prompt for a user gesture. */

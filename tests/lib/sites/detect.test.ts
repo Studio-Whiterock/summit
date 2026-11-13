@@ -6,6 +6,8 @@ describe('detectSite', () => {
     ['https://job-boards.greenhouse.io/acme/jobs/123', 'greenhouse'],
     ['https://boards.greenhouse.io/embed/job_app?for=acme&token=123', 'greenhouse'],
     ['https://www.acme.com/careers/job?gh_jid=123', 'greenhouse'],
+    ['https://my.greenhouse.io/jobs/navapbc/4482367009?query=java&work_type%5B%5D=remote', 'greenhouse'],
+    ['https://my.greenhouse.io/dashboard', 'generic'],
     ['https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply', 'lever'],
     ['https://jobs.eu.lever.co/acme/6ed76ce8-4156-4b60-b120-403538bd66cd', 'lever'],
     ['https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application', 'ashby'],
@@ -37,6 +39,7 @@ describe('jobKeyFor', () => {
     expect(key('https://job-boards.greenhouse.io/anthropic/jobs/4461450008?gh_src=x')).toBe('greenhouse:4461450008');
     expect(key('https://job-boards.greenhouse.io/embed/job_app?for=anthropic&token=4461450008')).toBe('greenhouse:4461450008');
     expect(key('https://www.anthropic.com/careers/job?gh_jid=4461450008')).toBe('greenhouse:4461450008');
+    expect(key('https://my.greenhouse.io/jobs/anthropic/4461450008?from_recommendation=true&query=java')).toBe('greenhouse:4461450008');
   });
 
   it('gives the posting and its application page the same key', () => {

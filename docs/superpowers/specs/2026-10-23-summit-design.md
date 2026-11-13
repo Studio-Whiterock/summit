@@ -90,9 +90,9 @@ The side panel shows **one page for the current job**, top to bottom. Each secti
 Shortcut: if there are no open questions, the user can go straight from Coverage to the resume.
 
 ### 5.3 Site-specific behavior
-- **Greenhouse, Lever, Ashby:** full flow, including filling the form. This includes their forms embedded in iframes on company sites.
+- **Greenhouse, Lever, Ashby:** full flow, including filling the form. This includes their forms embedded in iframes on company sites, and Greenhouse job pages on the MyGreenhouse candidate portal (`my.greenhouse.io/jobs/<company>/<id>`, same job as the company's board).
 - **Workday:** full flow, best effort. Workday applications span several pages, so summit keeps the job context for that tab, fills the page currently shown, and offers to fill again when the user moves to the next page.
-- **LinkedIn (and Indeed and similar boards):** read-only. summit reads the open posting when the user clicks, then runs coverage, questions and the resume. For Easy Apply, summit offers **Download PDF** and **Copy text** so the user can attach the resume themselves. If the user clicks "Apply on company website" and lands on a supported ATS, summit carries over the job and resume it already made and fills that form.
+- **LinkedIn (and Indeed and similar boards):** read-only. summit reads the open posting when the user clicks, then runs coverage, questions and the resume. For Easy Apply, summit offers **Download PDF** and **Copy text** so the user can attach the resume themselves. If the user clicks "Apply on company website" and lands on a supported ATS, summit carries over the job and resume it already made and fills that form. The same carry-over is offered from any page summit can't fill (for example a posting viewed on the my.greenhouse.io candidate dashboard) when it opens a supported ATS in a new tab.
 - **Any other page:** summit reads the posting with a generic extractor (or the user pastes it) and produces the resume and download. *Builder's call:* whether to attempt generic form filling on unknown sites. Version 1 is allowed to skip it.
 
 ### 5.4 After a license ends
