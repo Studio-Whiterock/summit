@@ -46,7 +46,7 @@ describe('obsidianTarget', () => {
       { path: 'memory/facts.md', content: '# Facts', mime: 'text/markdown' },
       { path: 'resumes/a.pdf', content: new Uint8Array([1, 2]), mime: 'application/pdf' },
       { path: 'applications.csv', content: 'x', mime: 'text/csv' },
-    ], []);
+    ]);
     expect(root.dirs.get('memory')!.files.get('facts.md')).toBe('# Facts');
     expect(root.dirs.get('resumes')!.files.get('a.pdf')).toEqual(new Uint8Array([1, 2]));
     expect(root.files.get('applications.csv')).toBe('x');
@@ -55,12 +55,11 @@ describe('obsidianTarget', () => {
   it('asks to reconnect instead of writing when Chrome needs the permission again', async () => {
     const root = new FakeDir('Vault/summit', 'prompt');
     useHandle(root);
-    await expect(obsidianTarget.push([{ path: 'memory/facts.md', content: 'x', mime: 'text/markdown' }], [])).rejects.toBeInstanceOf(SyncReconnectError);
+    await expect(obsidianTarget.push([{ path: 'memory/facts.md', content: 'x', mime: 'text/markdown' }])).rejects.toBeInstanceOf(SyncReconnectError);
     expect(root.dirs.size + root.files.size).toBe(0);
-    expect(await obsidianTarget.status()).toBe('needs_reconnect');
   });
 
   it('needs a folder first', async () => {
-    expect(await obsidianTarget.status()).toBe('needs_reconnect');
+    await expect(obsidianTarget.push([])).rejects.toBeInstanceOf(SyncReconnectError);
   });
 });

@@ -2,9 +2,8 @@
 import { liveQuery } from 'dexie';
 import { today } from '../dates';
 import { pickBaseResume } from '../memory/baseResumes';
-import { addFact, knownTopics, ledgerMd as currentFactsMd } from '../memory/facts';
-import { defaultPageTarget, slugify, variantFileBase } from '../resume/naming';
-import { parseResume } from '../resume/parse';
+import { addFact, knownTopics, ledgerMd } from '../memory/facts';
+import { slugify, variantFileBase } from '../resume/naming';
 import { jobKeyFor } from '../sites/detect';
 import { MIN_TEXT, type ReadResult } from '../sites/readers';
 import { db } from '../storage/db';
@@ -39,8 +38,6 @@ async function save(ctx: JobContext): Promise<JobContext> {
   await db.jobs.put(next);
   return next;
 }
-
-export { ledgerMd as currentFactsMd } from '../memory/facts';
 
 export async function openJob(r: { url: string; site: SiteId; read: ReadResult }): Promise<JobContext> {
   const jobKey = jobKeyFor(r.url, r.site);
@@ -80,9 +77,9 @@ export async function advance(jobKey: string): Promise<JobContext> {
     if (!picked) throw new JobError('no_base_resume', 'You have no approved base resume yet. Add one in Memory (Settings link above), then try again.');
     if (ctx.step === 'extracted') {
       const docs = await db.supportingDocs.toArray();
-      return save({ ...clean, evidence: await mapEvidence(posting, picked.resume, await currentFactsMd(), docs), step: next });
+      return save({ ...clean, evidence: await mapEvidence(posting, picked.resume, await ledgerMd(), docs), step: next });
     }
-    const questions = await generateQuestions(posting, ctx.evidence!, await currentFactsMd(), await knownTopics());
+    const questions = await generateQuestions(posting, ctx.evidence!, await ledgerMd(), await knownTopics());
     return save({ ...clean, questions, step: next });
   } catch (e) {
     const err = e as { kind?: string; message?: string };
@@ -133,7 +130,7 @@ export async function write(jobKey: string, request?: string): Promise<{ variant
     posting: ctx.posting,
     evidence: ctx.evidence,
     base: picked.resume,
-    factsMd: await currentFactsMd(),
+    factsMd: await ledgerMd(),
     docs: await db.supportingDocs.toArray(),
     profile: person,
     prefs,
@@ -162,9 +159,8 @@ export async function write(jobKey: string, request?: string): Promise<{ variant
     };
   }
   await db.variants.put(variant);
-  if (variant.status === 'approved') requestSync('revision');
+  if (variant.status === 'approved') requestSync();
 
-  const pageTarget = prefs.pageTarget === 'auto' ? defaultPageTarget(parseResume(picked.resume.markdown), new Date()) : prefs.pageTarget;
   await save({
     ...ctx,
     variantId: variant.id,
@@ -173,7 +169,7 @@ export async function write(jobKey: string, request?: string): Promise<{ variant
       flagged: result.flagged,
       changes: result.changes,
       pages: result.check.pages,
-      pageTarget,
+      pageTarget: result.pageTarget,
       overTarget: result.check.overTarget,
       problems: result.check.problems,
       atsText: result.check.text,
@@ -202,12 +198,12 @@ export async function approve(jobKey: string): Promise<{ variant: Variant; appli
     await db.applications.put(application);
   });
   await save({ ...ctx, step: 'approved' });
-  requestSync('approve');
+  requestSync();
   return { variant, application };
 }
 
 /** Other approved-but-unsent resumes a new correction could also fix; the UI asks before rewriting them. */
-export async function propagateCorrection(jobKey: string, _fact: FactEntry): Promise<string[]> {
+export async function propagateCorrection(jobKey: string): Promise<string[]> {
   const approved = await db.variants.where('status').equals('approved').toArray();
   return approved.filter((v) => v.jobKey !== jobKey).map((v) => v.id);
 }

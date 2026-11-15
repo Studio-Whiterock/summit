@@ -45,7 +45,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('driveTarget', () => {
   it('creates the summit folder tree once, then uploads files into the right folders', async () => {
     driveFetch();
-    await driveTarget.push(files, files);
+    await driveTarget.push(files);
     const folders = calls.filter((c) => c.url === 'https://www.googleapis.com/drive/v3/files?fields=id');
     expect(folders.map((c) => JSON.parse(c.body as string))).toEqual([
       { name: 'summit', mimeType: 'application/vnd.google-apps.folder', parents: ['root'] },
@@ -63,9 +63,9 @@ describe('driveTarget', () => {
 
   it('updates a file it already uploaded instead of creating another', async () => {
     driveFetch();
-    await driveTarget.push(files, files);
+    await driveTarget.push(files);
     calls = [];
-    await driveTarget.push([files[0]!], files);
+    await driveTarget.push([files[0]!]);
     expect(calls).toHaveLength(1);
     expect(calls[0]!.method).toBe('PATCH');
     expect(calls[0]!.url).toBe('https://www.googleapis.com/upload/drive/v3/files/id-4?uploadType=media');
@@ -73,10 +73,10 @@ describe('driveTarget', () => {
 
   it('recreates a file the user deleted in Drive', async () => {
     driveFetch();
-    await driveTarget.push([files[2]!], files);
+    await driveTarget.push([files[2]!]);
     calls = [];
     driveFetch((c) => (c.method === 'PATCH' ? new Response('{}', { status: 404 }) : undefined));
-    await driveTarget.push([files[2]!], files);
+    await driveTarget.push([files[2]!]);
     expect(calls.map((c) => c.method)).toEqual(['PATCH', 'POST']);
   });
 
@@ -90,7 +90,7 @@ describe('driveTarget', () => {
       }
       return undefined;
     });
-    await driveTarget.push([files[2]!], files);
+    await driveTarget.push([files[2]!]);
     expect(identity.removeCachedAuthToken).toHaveBeenCalledWith({ token: 'old' });
     expect(calls.at(-1)!.headers.Authorization).toBe('Bearer new');
   });
@@ -98,10 +98,9 @@ describe('driveTarget', () => {
   it('asks to reconnect when Chrome has no token for summit', async () => {
     identity.getAuthToken.mockRejectedValue(new Error('The user is not signed in.'));
     driveFetch();
-    const err = await driveTarget.push(files, files).catch((e) => e);
+    const err = await driveTarget.push(files).catch((e) => e);
     expect(err).toBeInstanceOf(SyncReconnectError);
     expect(err.message).toBe("Sign in to Google Drive again in summit's settings. Chrome said: The user is not signed in.");
-    expect(await driveTarget.status()).toBe('needs_reconnect');
     expect(identity.getAuthToken).toHaveBeenCalledWith({ interactive: false });
   });
 });

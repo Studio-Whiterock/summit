@@ -153,9 +153,9 @@ describe('Gemini', () => {
 });
 
 describe('shared error handling', () => {
-  it.each(['openai', 'anthropic', 'gemini', 'xai'] as const)('%s: 401 rejects as invalid_key from testKey', async (id) => {
+  it.each(['openai', 'anthropic', 'gemini', 'xai'] as const)('%s: 401 rejects as invalid_key from listModels', async (id) => {
     stubFetch(401, { error: { message: 'bad key' } });
-    const err = await getProvider(id).testKey('nope').catch((e) => e);
+    const err = await getProvider(id).listModels('nope').catch((e) => e);
     expect(err).toBeInstanceOf(AiError);
     expect(err.kind).toBe('invalid_key');
   });

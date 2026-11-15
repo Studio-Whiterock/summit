@@ -21,7 +21,7 @@ import { db } from '../../lib/storage/db';
 import { license as licenseItem } from '../../lib/storage/settings';
 import type { JobContext, Variant } from '../../lib/types';
 import { languageName } from '../format';
-import { useStorageItem } from '../hooks';
+import { saveBlob, useStorageItem } from '../hooks';
 import type { JobActions, JobViewProps } from './JobView';
 
 type Tab = Extract<ActiveRead, { frameId: number }>;
@@ -34,7 +34,6 @@ export type PageState =
   | { kind: 'job'; tab: Tab };
 
 const fileName = (v: Variant) => `${v.fileBase}.pdf`;
-const canFill = (t: Tab) => t.fillable;
 
 export function useJob() {
   const [page, setPage] = useState<PageState>({ kind: 'loading' });
@@ -182,10 +181,8 @@ export function useJob() {
       void run('writing', async () => {
         const res = await job.write(jobKey, request);
         setSavedFacts(res.savedFacts.map((f) => f.text));
-        const ids = new Set<string>();
-        for (const f of res.savedFacts.filter((x) => x.kind === 'correction')) for (const id of await job.propagateCorrection(jobKey, f)) ids.add(id);
-        setOthers([...ids]);
-        if (res.variant.status !== 'approved' || !res.variant.pdf || !tab || !canFill(tab)) return;
+        setOthers(res.savedFacts.some((f) => f.kind === 'correction') ? await job.propagateCorrection(jobKey) : []);
+        if (res.variant.status !== 'approved' || !res.variant.pdf || !tab?.fillable) return;
         // Each change re-attaches the new PDF to the form that was filled (spec §7.3).
         const replaced = fill ? await replaceResumeInTab(fill.tabId, fill.frameId, res.variant.pdf, fileName(res.variant)).catch(() => false) : false;
         // Some sites (Greenhouse) swap the file input for a file chip once a file is attached.
@@ -195,19 +192,11 @@ export function useJob() {
       jobKey &&
       void run('approving', async () => {
         const { variant: v } = await job.approve(jobKey);
-        if (tab && canFill(tab)) await doFill(jobKey, tab, v);
+        if (tab?.fillable) await doFill(jobKey, tab, v);
       }),
     fillAgain: () => jobKey && tab && variant && void run('filling', () => doFill(jobKey, tab, variant)),
     focus: (i) => fill && void focusFieldInTab(fill.tabId, fill.frameId, i),
-    download: () => {
-      if (!variant?.pdf) return;
-      const url = URL.createObjectURL(new Blob([variant.pdf as BlobPart], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName(variant);
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    },
+    download: () => variant?.pdf && saveBlob(new Blob([variant.pdf as BlobPart], { type: 'application/pdf' }), fileName(variant)),
     copyText: () => variant && void navigator.clipboard.writeText(variant.markdown),
     updateOthers: () =>
       void run('writing', async () => {
@@ -253,7 +242,7 @@ export function useJob() {
     page,
     view:
       ctx && page.kind === 'job'
-        ? { ctx, variant, gate, actions, busy, error, fill, fallback, baseMarkdown, othersToUpdate: others.length, savedFacts, workdayStep, needsStart, canFill: !!tab && canFill(tab) }
+        ? { ctx, variant, gate, actions, busy, error, fill, fallback, baseMarkdown, othersToUpdate: others.length, savedFacts, workdayStep, needsStart, canFill: !!tab?.fillable }
         : null,
     error,
     reload: load,

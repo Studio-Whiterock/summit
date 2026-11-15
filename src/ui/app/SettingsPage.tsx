@@ -7,7 +7,7 @@ import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { Field, Select } from '../components/Field';
 import { longDate } from '../format';
-import { useStorageItem } from '../hooks';
+import { saveBlob, useStorageItem } from '../hooks';
 import { LicenseKeyForm } from '../setup/LicenseStep';
 import { ProfileForm } from '../setup/ProfileStep';
 import { ProviderSettings } from '../setup/ProviderStep';
@@ -123,12 +123,7 @@ function DataCard() {
           busy={busy}
           onClick={async () => {
             setBusy(true);
-            const url = URL.createObjectURL(await exportAll());
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `summit-export-${new Date().toISOString().slice(0, 10)}.zip`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 10_000);
+            saveBlob(await exportAll(), `summit-export-${new Date().toISOString().slice(0, 10)}.zip`);
             setBusy(false);
           }}
         >

@@ -4,10 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const activate = vi.fn();
 vi.mock('../../src/lib/license/lemon', () => ({ activate, gate: () => ({ canTailor: true, reason: 'ok' }) }));
-const testKey = vi.fn();
 const listModels = vi.fn(async () => ['claude-sonnet-5-5', 'claude-opus-5-5']);
 vi.mock('../../src/lib/ai/registry', () => ({
-  getProvider: () => ({ testKey, listModels }),
+  getProvider: () => ({ listModels }),
   DEFAULT_MODELS: { openai: 'gpt-6.1-sol', anthropic: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', xai: 'grok-4.7' },
   PROVIDER_NAMES: { openai: 'OpenAI', anthropic: 'Anthropic', gemini: 'Google Gemini', xai: 'xAI Grok' },
 }));
@@ -33,7 +32,7 @@ beforeEach(async () => {
 describe('license step', () => {
   it('only lets you continue once the key is activated', async () => {
     activate.mockResolvedValue({ key: 'K', instanceId: 'i', kind: 'trial', expiresAt: '2026-11-22T00:00:00Z', lastValidatedAt: '', status: 'active' });
-    render(<SetupWizard onDone={() => {}} />);
+    render(<SetupWizard />);
     const next = await screen.findByRole('button', { name: 'Continue' });
     expect(next).toBeDisabled();
     await userEvent.type(screen.getByLabelText('License key'), 'K');
@@ -45,7 +44,7 @@ describe('license step', () => {
 
   it('shows why activation failed', async () => {
     activate.mockRejectedValue(new Error("That license key wasn't recognised. Check you copied all of it."));
-    render(<SetupWizard onDone={() => {}} />);
+    render(<SetupWizard />);
     await userEvent.type(await screen.findByLabelText('License key'), 'bad');
     await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("That license key wasn't recognised.");
@@ -56,8 +55,8 @@ describe('provider step', () => {
   beforeEach(() => setup.setValue({ completed: false, step: 'provider' }));
 
   it('explains a rejected key in plain words', async () => {
-    testKey.mockRejectedValue(new AiError('invalid_key', '401'));
-    render(<SetupWizard onDone={() => {}} />);
+    listModels.mockRejectedValueOnce(new AiError('invalid_key', '401'));
+    render(<SetupWizard />);
     await userEvent.click(await screen.findByRole('radio', { name: /Anthropic/ }));
     await userEvent.type(screen.getByLabelText('API key'), 'sk-ant-bad');
     await userEvent.click(screen.getByRole('button', { name: 'Test key' }));
@@ -65,8 +64,7 @@ describe('provider step', () => {
   });
 
   it('saves a working key, makes it the active provider and shows a rough cost', async () => {
-    testKey.mockResolvedValue(undefined);
-    render(<SetupWizard onDone={() => {}} />);
+    render(<SetupWizard />);
     await userEvent.click(await screen.findByRole('radio', { name: /Anthropic/ }));
     await userEvent.type(screen.getByLabelText('API key'), ' sk-ant-good ');
     await userEvent.click(screen.getByRole('button', { name: 'Test key' }));
@@ -81,7 +79,7 @@ describe('provider step', () => {
 describe('resuming setup', () => {
   it('opens on the step you left', async () => {
     await setup.setValue({ completed: false, step: 'profile' });
-    render(<SetupWizard onDone={() => {}} />);
+    render(<SetupWizard />);
     expect(await screen.findByRole('heading', { name: 'Your details' })).toBeInTheDocument();
   });
 });
@@ -93,7 +91,7 @@ describe('resume step', () => {
   });
 
   it('cannot finish until you confirm the converted base resume', async () => {
-    render(<SetupWizard onDone={() => {}} />);
+    render(<SetupWizard />);
     const input = await screen.findByLabelText('Your current resume');
     await userEvent.upload(input, new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }));
     await userEvent.click(screen.getByRole('button', { name: 'Convert' }));
@@ -110,10 +108,8 @@ describe('resume step', () => {
 describe('sync step', () => {
   it('"Skip for now" finishes setup', async () => {
     await setup.setValue({ completed: false, step: 'sync' });
-    const onDone = vi.fn();
-    render(<SetupWizard onDone={onDone} />);
+    render(<SetupWizard />);
     await userEvent.click(await screen.findByRole('button', { name: 'Skip for now' }));
     await waitFor(async () => expect((await setup.getValue()).completed).toBe(true));
-    expect(onDone).toHaveBeenCalled();
   });
 });

@@ -9,17 +9,14 @@ import { ProviderStep } from './ProviderStep';
 import { ResumeStep } from './ResumeStep';
 import { StepFrame, STEPS } from './StepFrame';
 
-export function SetupWizard({ onDone }: { onDone: () => void }) {
+export function SetupWizard() {
   const [state, setState] = useStorageItem(setupItem);
   if (!state) return null;
 
   const go = (step: SetupState['step']) => void setState({ ...state, step });
   const next = () => go(STEPS[STEPS.indexOf(state.step) + 1] ?? 'sync');
   const back = () => go(STEPS[Math.max(0, STEPS.indexOf(state.step) - 1)]!);
-  const finish = async () => {
-    await setState({ completed: true, step: 'sync' });
-    onDone();
-  };
+  const finish = () => void setState({ completed: true, step: 'sync' });
 
   switch (state.step) {
     case 'license':

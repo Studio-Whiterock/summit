@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Gate } from '../../lib/license/gate';
 import type { FieldReport } from '../../lib/fill/types';
-import { canFill as canFillSite, isReadOnly } from '../../lib/sites/detect';
+import { isReadOnly } from '../../lib/sites/detect';
 import type { JobContext, SiteId, Variant } from '../../lib/types';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
@@ -43,7 +43,6 @@ export interface JobViewProps {
   busy: 'writing' | 'approving' | 'filling' | 'answering' | null;
   error: string | null;
   fill?: { reports: FieldReport[] } | null;
-  notice?: ReactNode;
   /** No base resume in the posting's language: the language that was missing and the one used instead. */
   fallback?: { missing: string; used: string } | null;
   othersToUpdate?: number;
@@ -53,8 +52,8 @@ export interface JobViewProps {
   baseMarkdown?: string;
   /** This posting hasn't been analyzed and won't be until the user asks (it costs AI calls). */
   needsStart?: boolean;
-  /** The open tab has a form summit fills, possibly in an embedded frame. Defaults to the job's own site. */
-  canFill?: boolean;
+  /** The open tab has a form summit fills, possibly in an embedded frame. */
+  canFill: boolean;
 }
 
 const SITE_NAMES: Record<SiteId, string> = {
@@ -117,8 +116,7 @@ function PasteBox({ onPaste }: { onPaste: (text: string) => void }) {
 }
 
 export function JobView(p: JobViewProps) {
-  const { ctx, variant, gate, actions, busy } = p;
-  const canFill = p.canFill ?? canFillSite(ctx.site);
+  const { ctx, variant, gate, actions, busy, canFill } = p;
   const open = (ctx.questions ?? []).filter((q) => !ctx.answered.includes(q.id));
   const analyzing = ctx.step === 'read' || ctx.step === 'extracted' || ctx.step === 'mapped';
   const readyToWrite = ctx.step === 'questions' && open.length === 0 && !variant;
@@ -215,7 +213,6 @@ export function JobView(p: JobViewProps) {
       </div>
 
       <LockedBanner gate={gate} actions={actions} />
-      {p.notice}
       {p.error && <Banner tone="error">{p.error}</Banner>}
 
       {analysisState === 'active' ? (

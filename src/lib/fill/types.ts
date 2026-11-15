@@ -24,7 +24,6 @@ export interface DetectedField {
   label: string;
   key: FieldKey | null;
   kind: FieldKind;
-  required: boolean;
   /** exact = the site's own field id/attribute; label = matched by its label text. */
   confidence: 'exact' | 'label';
 }

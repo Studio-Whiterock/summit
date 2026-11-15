@@ -32,9 +32,6 @@ const listModels = async (apiKey: string) => {
 export const gemini: Provider = {
   id: 'gemini',
   listModels,
-  async testKey(apiKey) {
-    await listModels(apiKey);
-  },
   async complete(req, o) {
     const body = (await requestJson(
       `${BASE}/models/${encodeURIComponent(o.model)}:generateContent`,

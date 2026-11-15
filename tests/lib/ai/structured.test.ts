@@ -4,7 +4,7 @@ import type { CompletionRequest } from '../../../src/lib/ai/types';
 
 const complete = vi.fn();
 vi.mock('../../../src/lib/ai/registry', () => ({
-  getProvider: () => ({ id: 'anthropic', complete, listModels: vi.fn(), testKey: vi.fn() }),
+  getProvider: () => ({ id: 'anthropic', complete, listModels: vi.fn() }),
   DEFAULT_MODELS: { openai: 'o', anthropic: 'claude-sonnet-5-5', gemini: 'g', xai: 'x' },
 }));
 

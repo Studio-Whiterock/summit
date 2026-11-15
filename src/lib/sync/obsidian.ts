@@ -31,11 +31,6 @@ export async function reconnectObsidian(): Promise<boolean> {
 
 export const obsidianTarget: SyncTarget = {
   id: 'obsidian',
-  async status() {
-    const h = await handle();
-    if (!h) return 'needs_reconnect';
-    return (await h.queryPermission({ mode: 'readwrite' })) === 'granted' ? 'ok' : 'needs_reconnect';
-  },
   async extraFiles() {
     return buildObsidianNotes(await db.applications.toArray(), await db.variants.toArray());
   },

@@ -8,18 +8,18 @@ import type { FactDraft, FactEntry, FactKind, Preferences } from '../types';
 export async function addFact(d: FactDraft, origin: FactEntry['origin'], date: string = today()): Promise<FactEntry> {
   const entry: FactEntry = { id: crypto.randomUUID(), ...d, date, origin };
   await db.facts.put(entry);
-  requestSync('memory');
+  requestSync();
   return entry;
 }
 
 export async function updateFact(id: string, patch: Partial<Omit<FactEntry, 'id'>>): Promise<void> {
   await db.facts.update(id, patch);
-  requestSync('memory');
+  requestSync();
 }
 
 export async function deleteFact(id: string): Promise<void> {
   await db.facts.delete(id);
-  requestSync('memory');
+  requestSync();
 }
 
 export async function listFacts(): Promise<FactEntry[]> {

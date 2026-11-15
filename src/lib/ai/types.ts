@@ -27,8 +27,8 @@ export interface CallOptions {
 export interface Provider {
   id: ProviderId;
   complete(req: CompletionRequest, o: CallOptions): Promise<CompletionResult>;
+  /** Also how a key is tested: a bad key rejects with AiError('invalid_key'). */
   listModels(apiKey: string): Promise<string[]>;
-  testKey(apiKey: string): Promise<void>;
 }
 
 export const DEFAULT_MAX_TOKENS = 16000;

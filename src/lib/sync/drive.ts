@@ -1,8 +1,7 @@
 // Google Drive with the drive.file scope: summit can only see the files it created, in a "summit" folder.
 import { netFetch } from '../net';
-import { db } from '../storage/db';
 import { sync as syncSettings } from '../storage/settings';
-import { SyncReconnectError, type SyncFile, type SyncTarget } from './types';
+import { remoteId, setRemoteId, SyncReconnectError, type SyncFile, type SyncTarget } from './types';
 
 const API = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
@@ -51,18 +50,9 @@ async function call(url: string, init: { method: string; headers?: Record<string
   }
 }
 
-async function remoteId(path: string): Promise<string | undefined> {
-  return (await db.syncState.get(['drive', path]))?.remoteId;
-}
-
-async function setRemoteId(path: string, id: string): Promise<void> {
-  const row = await db.syncState.get(['drive', path]);
-  await db.syncState.put({ hash: '', syncedAt: '', ...row, target: 'drive', path, remoteId: id });
-}
-
 async function ensureFolder(path: string): Promise<string> {
   const key = `__folder:${path}`;
-  const known = await remoteId(key);
+  const known = await remoteId('drive', key);
   if (known) return known;
   const slash = path.lastIndexOf('/');
   const parent = slash < 0 ? 'root' : await ensureFolder(path.slice(0, slash));
@@ -71,7 +61,7 @@ async function ensureFolder(path: string): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: path.slice(slash + 1), mimeType: FOLDER, parents: [parent] }),
   })) as { id: string };
-  await setRemoteId(key, created.id);
+  await setRemoteId('drive', key, created.id);
   return created.id;
 }
 
@@ -92,11 +82,11 @@ async function create(f: SyncFile): Promise<void> {
     headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
     body,
   })) as { id: string };
-  await setRemoteId(f.path, created.id);
+  await setRemoteId('drive', f.path, created.id);
 }
 
 async function upload(f: SyncFile): Promise<void> {
-  const id = await remoteId(f.path);
+  const id = await remoteId('drive', f.path);
   if (id) {
     try {
       await call(`${UPLOAD}/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': f.mime }, body: new Blob([f.content as BlobPart]) });
@@ -111,14 +101,6 @@ async function upload(f: SyncFile): Promise<void> {
 
 export const driveTarget: SyncTarget = {
   id: 'drive',
-  async status() {
-    try {
-      await token();
-      return 'ok';
-    } catch {
-      return 'needs_reconnect';
-    }
-  },
   async push(changed) {
     // Folders first, in the order files need them, then the files.
     for (const folder of [...new Set(changed.map(folderOf))]) await ensureFolder(folder);

@@ -36,8 +36,7 @@ export function blockText(root: Node): string {
   return out
     .split('\n')
     .map((l) => l.replace(/ /g, ' ').replace(/\s+/g, ' ').trim())
-    .filter((l, i, a) => l && !(l === '-' && a[i + 1] === undefined))
-    .filter((l) => l !== '-')
+    .filter((l) => l && l !== '-')
     .join('\n');
 }
 

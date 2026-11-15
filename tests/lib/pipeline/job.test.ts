@@ -17,7 +17,7 @@ const { db } = await import('../../../src/lib/storage/db');
 const { preferences, profile } = await import('../../../src/lib/storage/settings');
 const { AiError } = await import('../../../src/lib/ai/errors');
 const { putBaseResume } = await import('../../../src/lib/memory/baseResumes');
-const { addFact, listFacts } = await import('../../../src/lib/memory/facts');
+const { listFacts } = await import('../../../src/lib/memory/facts');
 
 const loadJob = () => import('../../../src/lib/pipeline/job');
 
@@ -35,6 +35,7 @@ const writeResult = (markdown = '# Jane Doe\n## Experience') => ({
   markdown,
   pdf: new Uint8Array([37, 80, 68, 70]),
   check: { pages: 1, overTarget: false, problems: [], text: 'Jane Doe' },
+  pageTarget: 1 as const,
   flagged: ['inferred thing'],
   changes: ['Led with Rust'],
 });
@@ -196,7 +197,7 @@ describe('writing, approving and freezing', () => {
     expect(variant.language).toBe('en');
     const ctx = (await db.jobs.get(KEY))!;
     expect(ctx.step).toBe('written');
-    expect(ctx.review).toMatchObject({ flagged: ['inferred thing'], changes: ['Led with Rust'], pages: 1, overTarget: false, fallbackLanguage: true });
+    expect(ctx.review).toMatchObject({ flagged: ['inferred thing'], changes: ['Led with Rust'], pages: 1, pageTarget: 1, overTarget: false, fallbackLanguage: true });
   });
 
   it('creates one application on approval and updates it after a later revision', async () => {
@@ -206,7 +207,7 @@ describe('writing, approving and freezing', () => {
     const { application, variant } = await job.approve(KEY);
     expect(application).toMatchObject({ company: 'Acme', role: 'Backend Engineer', postingUrl: URL_, site: 'greenhouse', variantId: variant.id });
     expect(application.preparedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(requestSync).toHaveBeenCalledWith('approve');
+    expect(requestSync).toHaveBeenCalled();
     const revised = await job.write(KEY, 'shorter summary');
     expect(revised.variant.status).toBe('approved');
     await job.approve(KEY);
@@ -248,8 +249,7 @@ describe('writing, approving and freezing', () => {
       { id: 'other', jobKey: 'lever:x', applicationId: null, language: 'en', markdown: '', pdf: null, version: 1, status: 'approved', fileBase: 'a', createdAt: '', updatedAt: '' },
       { id: 'sent', jobKey: 'lever:y', applicationId: null, language: 'en', markdown: '', pdf: null, version: 1, status: 'sent', fileBase: 'b', createdAt: '', updatedAt: '' },
     ]);
-    const fact = await addFact({ kind: 'correction', text: 'x' }, 'revision');
-    expect(await job.propagateCorrection(KEY, fact)).toEqual(['other']);
+    expect(await job.propagateCorrection(KEY)).toEqual(['other']);
   });
 });
 

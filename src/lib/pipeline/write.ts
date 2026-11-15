@@ -28,6 +28,7 @@ export interface WriteResult {
   markdown: string;
   pdf: Uint8Array;
   check: PdfCheck;
+  pageTarget: 1 | 2;
   flagged: string[];
   changes: string[];
 }
@@ -119,6 +120,7 @@ export async function writeVariant(input: WriteInput): Promise<WriteResult> {
     markdown,
     pdf,
     check,
+    pageTarget,
     flagged: checked.data.flagged,
     changes: [...draft.data.changes, ...checked.data.removed.map((r) => `Removed unsupported: ${r}`)],
   };

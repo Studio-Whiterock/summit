@@ -32,9 +32,6 @@ export function openaiCompatible(id: Extract<ProviderId, 'openai' | 'xai'>, base
   return {
     id,
     listModels,
-    async testKey(apiKey) {
-      await listModels(apiKey);
-    },
     async complete(req, o) {
       const body = (await requestJson(
         `${base}/v1/responses`,

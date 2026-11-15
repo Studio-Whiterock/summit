@@ -5,8 +5,8 @@ import { sync } from '../../../src/lib/storage/settings';
 import { runSync, syncStatus } from '../../../src/lib/sync/queue';
 import type { SyncFile, SyncTarget } from '../../../src/lib/sync/types';
 
-function target(id: SyncTarget['id'], push = vi.fn(async (_c: SyncFile[], _a: SyncFile[]) => {})): SyncTarget & { push: typeof push } {
-  return { id, push, status: async () => 'ok' };
+function target(id: SyncTarget['id'], push = vi.fn(async (_c: SyncFile[]) => {})): SyncTarget & { push: typeof push } {
+  return { id, push };
 }
 
 beforeEach(async () => {
