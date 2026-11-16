@@ -1,13 +1,11 @@
 import { revalidateIfDue } from '../lib/license/lemon';
-import { createLifecycle } from '../lib/lifecycle';
+import * as lifecycle from '../lib/lifecycle';
 import type { BackgroundMessage } from '../lib/messaging';
-import { freezeAllApproved, freezeJob } from '../lib/pipeline/freeze';
+import { freezeAllApproved } from '../lib/pipeline/freeze';
 import { runSync } from '../lib/sync/queue';
 
 export default defineBackground(() => {
   browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-
-  const lifecycle = createLifecycle({ freezeJob });
 
   // Tabs from the last session aren't tracked any more, so the jobs in them count as left.
   browser.runtime.onStartup.addListener(() => void freezeAllApproved());

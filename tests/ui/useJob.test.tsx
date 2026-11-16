@@ -11,7 +11,7 @@ const messaging = {
     const t = { ...active };
     await readDelays.get(t.url);
     if (!t.url.startsWith('https://')) return { notAPage: true as const, tabId: t.tabId, tabUrl: t.url };
-    return { tabId: t.tabId, tabUrl: t.url, frameId: 0, url: t.url, site: 'greenhouse' as const, read: { text: 'posting '.repeat(100), status: 'ok' as const }, fillable: true };
+    return { tabId: t.tabId, tabUrl: t.url, frameId: 0, url: t.url, site: 'greenhouse' as const, read: { text: 'posting '.repeat(100) }, fillable: true };
   }),
   sendToBackground: vi.fn(async () => null),
   onActiveJobChange: vi.fn((cb: (t: { tabId: number; url: string }) => void) => {
@@ -54,7 +54,6 @@ const job = {
     cb(store.get(k));
     return () => subs.get(k)!.delete(cb);
   }),
-  freezeJob: vi.fn(async () => {}),
   saveFill: vi.fn(async (k: string, fill: JobContext['fill']) => {
     store.set(k, { ...store.get(k)!, fill });
     emit(k);
@@ -72,6 +71,8 @@ const job = {
   carryOver: vi.fn(),
 };
 vi.mock('../../src/lib/pipeline/job', () => job);
+const freezeJob = vi.fn(async () => {});
+vi.mock('../../src/lib/pipeline/freeze', () => ({ freezeJob }));
 
 const { useJob } = await import('../../src/ui/job/useJob');
 const { license } = await import('../../src/lib/storage/settings');
@@ -156,7 +157,7 @@ describe('useJob', () => {
     await waitFor(() => expect(result.current.view?.ctx.jobKey).toBe(keyOf(A)));
     await goTo(2, B);
     await waitFor(() => expect(result.current.view?.ctx.jobKey).toBe(keyOf(B)));
-    expect(job.freezeJob).toHaveBeenCalledWith(keyOf(A));
+    expect(freezeJob).toHaveBeenCalledWith(keyOf(A));
   });
 
   it('remembers the filled form across a panel reopen, so a revision re-attaches the new PDF', async () => {

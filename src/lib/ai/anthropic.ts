@@ -36,7 +36,6 @@ const listModels = async (apiKey: string) => {
 };
 
 export const anthropic: Provider = {
-  id: 'anthropic',
   listModels,
   async complete(req, o) {
     const body = (await requestJson(

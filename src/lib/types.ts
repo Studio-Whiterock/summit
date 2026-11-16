@@ -123,7 +123,6 @@ export interface Variant {
   language: string;
   markdown: string;
   pdf: Uint8Array | null;
-  version: number;
   status: 'draft' | 'approved' | 'sent';
   fileBase: string;
   createdAt: string;
@@ -149,8 +148,6 @@ export interface JobReview {
   overTarget: boolean;
   problems: string[];
   atsText: string;
-  /** No base resume in the posting's language, so the English one was used. */
-  fallbackLanguage: boolean;
 }
 
 export type JobStep = 'read' | 'extracted' | 'mapped' | 'questions' | 'written' | 'approved';

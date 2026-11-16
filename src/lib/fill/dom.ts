@@ -1,12 +1,14 @@
 // Low-level page writes for form filling. They never click anything and never touch the page's own styling.
 import type { FieldStatus } from './types';
 
+/** input + change, as typing fires them. */
+const fire = (el: HTMLElement) => ['input', 'change'].forEach((t) => el.dispatchEvent(new Event(t, { bubbles: true })));
+
 /** Sets a value the way typing would, so frameworks that track input values (React, Vue) register it. */
 export function setFieldValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): void {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, value);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
+  fire(el);
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -18,8 +20,7 @@ export function setSelectValue(el: HTMLSelectElement, value: string): boolean {
   const i = Array.from(el.options).findIndex((o) => norm(o.text) === want || norm(o.value) === want);
   if (i < 0) return false;
   el.selectedIndex = i;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
+  fire(el);
   return true;
 }
 
@@ -27,8 +28,7 @@ export function setFileInput(el: HTMLInputElement, file: File): void {
   const dt = new DataTransfer();
   dt.items.add(file);
   el.files = dt.files;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
+  fire(el);
 }
 
 /* Whiterock Latte roles (success, warning, brand), fixed because host pages don't follow the panel's theme. */

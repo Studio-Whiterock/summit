@@ -9,23 +9,10 @@ import { mark, setFieldValue, setFileInput, setSelectValue } from './dom';
 import { authAnswer, valueFor } from './labels';
 import type { DetectedField, FieldReport, FieldStatus } from './types';
 
-export { watchWorkdaySteps } from './adapters/workday';
-
-export class ReadOnlySiteError extends Error {
-  constructor(site: SiteId) {
-    super(site === 'generic' ? "summit doesn't fill forms on this site." : 'summit only reads postings on this site; it never fills its forms.');
-    this.name = 'ReadOnlySiteError';
-  }
-}
-
-// LinkedIn and Indeed have no adapter on purpose: summit never writes to their pages.
+// LinkedIn and Indeed have no adapter on purpose: summit never writes to their pages. No adapter, no fields, nothing filled.
 const ADAPTERS: Partial<Record<SiteId, (doc: Document) => DetectedField[]>> = { greenhouse, lever, ashby, workday };
 
-export function findFields(doc: Document, site: SiteId): DetectedField[] {
-  const find = ADAPTERS[site];
-  if (!find) throw new ReadOnlySiteError(site);
-  return find(doc);
-}
+export const findFields = (doc: Document, site: SiteId): DetectedField[] => ADAPTERS[site]?.(doc) ?? [];
 
 /** Hidden inputs (styled upload widgets) are marked on their nearest visible container. */
 function markTarget(el: HTMLElement): HTMLElement {

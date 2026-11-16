@@ -16,7 +16,7 @@ beforeEach(async () => {
 
 const frame = (frameId: number, url: string, text: string) => ({
   frameId,
-  result: { url, site: detectSite(url), read: { text, status: 'ok' } },
+  result: { url, site: detectSite(url), read: { text } },
 });
 
 describe('readActiveTab', () => {

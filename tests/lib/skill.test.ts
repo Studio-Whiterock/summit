@@ -19,11 +19,9 @@ describe('vendored skill sections', () => {
     expect(skill.trimOrder).not.toContain('### Layout rules');
   });
 
-  it('bootstrap, format, report and commit are available', () => {
+  it('bootstrap and format are available', () => {
     expect(skill.bootstrap).toContain("Don't tailor at this stage");
     expect(skill.format).toContain('Entry headers');
-    expect(skill.reportQuestions).toContain('Coverage table');
-    expect(skill.commit).toMatch(/^[0-9a-f]{40}$/);
     expect(exampleResume.startsWith('# ')).toBe(true);
   });
 });

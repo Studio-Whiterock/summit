@@ -1,5 +1,6 @@
 // Noto Sans (OFL, public/fonts) covers Latin incl. Turkish, Cyrillic and Greek (spec §8.2).
 import pdfMake from 'pdfmake/build/pdfmake';
+import type { TVirtualFileSystem } from 'pdfmake/interfaces';
 
 export const FONT_FAMILY = 'NotoSans';
 
@@ -23,17 +24,12 @@ export function setFontLoader(next: FontLoader): void {
   ready = null;
 }
 
-function toBase64(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-
 export function ensureFonts(): Promise<void> {
   ready ??= (async () => {
-    const vfs: Record<string, string> = {};
-    for (const file of Object.values(FILES)) vfs[file] = toBase64(await loader(file));
-    pdfMake.addVirtualFileSystem(vfs);
+    // pdfmake's VFS takes { data } entries as raw bytes (its Buffer ignores the encoding for byte arrays), so no base64 round trip.
+    const vfs: Record<string, { data: Uint8Array }> = {};
+    for (const file of Object.values(FILES)) vfs[file] = { data: await loader(file) };
+    pdfMake.addVirtualFileSystem(vfs as unknown as TVirtualFileSystem);
     pdfMake.setFonts({ [FONT_FAMILY]: { ...FILES } });
   })();
   return ready;

@@ -1,8 +1,8 @@
 // Everything the job page does: follow the active tab, run the pipeline step by step, fill the form.
-import { liveQuery } from 'dexie';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { config } from '../../config';
-import { gate as gateFor, validate } from '../../lib/license/lemon';
+import { gate as gateFor } from '../../lib/license/gate';
+import { validate } from '../../lib/license/lemon';
 import { pickBaseResume } from '../../lib/memory/baseResumes';
 import {
   clearMarksInTab,
@@ -16,12 +16,13 @@ import {
   sendToBackground,
   type ActiveRead,
 } from '../../lib/messaging';
+import { freezeJob } from '../../lib/pipeline/freeze';
 import * as job from '../../lib/pipeline/job';
 import { db } from '../../lib/storage/db';
 import { license as licenseItem } from '../../lib/storage/settings';
 import type { JobContext, Variant } from '../../lib/types';
 import { languageName } from '../format';
-import { saveBlob, useStorageItem } from '../hooks';
+import { saveBlob, useLive, useStorageItem } from '../hooks';
 import type { JobActions, JobViewProps } from './JobView';
 
 type Tab = Extract<ActiveRead, { frameId: number }>;
@@ -39,7 +40,6 @@ export function useJob() {
   const [page, setPage] = useState<PageState>({ kind: 'loading' });
   const [jobKey, setJobKey] = useState<string | null>(null);
   const [ctx, setCtx] = useState<JobContext | undefined>();
-  const [variant, setVariant] = useState<Variant | undefined>();
   const [busy, setBusy] = useState<JobViewProps['busy']>(null);
   const [error, setError] = useState<string | null>(null);
   const [others, setOthers] = useState<string[]>([]);
@@ -67,7 +67,7 @@ export function useJob() {
   const fill = ctx?.fill ?? null;
 
   const showJob = useCallback((t: Tab, c: JobContext) => {
-    if (previousKey.current && previousKey.current !== c.jobKey) void job.freezeJob(previousKey.current);
+    if (previousKey.current && previousKey.current !== c.jobKey) void freezeJob(previousKey.current);
     previousKey.current = c.jobKey;
     if (!openedOnFirstJob.current) {
       openedOnFirstJob.current = true;
@@ -111,11 +111,7 @@ export function useJob() {
 
   useEffect(() => (jobKey ? job.subscribe(jobKey, setCtx) : undefined), [jobKey]);
 
-  useEffect(() => {
-    if (!ctx?.variantId) return setVariant(undefined);
-    const sub = liveQuery(() => db.variants.get(ctx.variantId!)).subscribe({ next: setVariant });
-    return () => sub.unsubscribe();
-  }, [ctx?.variantId]);
+  const variant = useLive(async () => (ctx?.variantId ? db.variants.get(ctx.variantId) : undefined), undefined as Variant | undefined, [ctx?.variantId]);
 
   useEffect(() => {
     if (!ctx?.posting) return setFallback(null);
@@ -212,7 +208,7 @@ export function useJob() {
     closeJob: () =>
       jobKey &&
       void run(null, async () => {
-        await job.freezeJob(jobKey);
+        await freezeJob(jobKey);
         if (tab) await clearMarksInTab(tab.tabId);
         previousKey.current = null;
         setJobKey(null);
@@ -249,6 +245,6 @@ export function useJob() {
     allowSite,
     acceptCarry,
     declineCarry: (t: Tab) => void declineCarry(t),
-    openSettings: actions.openSettings!,
+    openSettings: actions.openSettings,
   };
 }

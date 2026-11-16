@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { deleteAllData, exportAll } from '../../lib/export/zip';
-import { deactivate, gate, validate } from '../../lib/license/lemon';
+import { gate } from '../../lib/license/gate';
+import { deactivate, validate } from '../../lib/license/lemon';
 import { license as licenseItem, preferences as preferencesItem, setup as setupItem } from '../../lib/storage/settings';
 import type { Paper, Preferences } from '../../lib/types';
 import { Banner } from '../components/Banner';

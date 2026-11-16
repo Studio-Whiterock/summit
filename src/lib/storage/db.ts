@@ -27,13 +27,14 @@ export class SummitDB extends Dexie {
 
   constructor() {
     super('summit');
-    this.version(1).stores({
+    // Only indexes something queries: variants by status, applications by date. v2 dropped the unused ones.
+    this.version(2).stores({
       baseResumes: '&language',
-      facts: 'id, kind, topic, date',
+      facts: 'id',
       supportingDocs: 'id',
-      variants: 'id, jobKey, applicationId, status',
+      variants: 'id, status',
       applications: 'id, preparedAt',
-      jobs: '&jobKey, updatedAt',
+      jobs: '&jobKey',
       syncState: '[target+path]',
       handles: '&name',
     });

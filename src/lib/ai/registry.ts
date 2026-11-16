@@ -4,16 +4,12 @@ import { gemini } from './gemini';
 import { openaiCompatible } from './openaiCompat';
 import type { Provider } from './types';
 
-const providers: Record<ProviderId, Provider> = {
-  openai: openaiCompatible('openai', 'https://api.openai.com'),
-  xai: openaiCompatible('xai', 'https://api.x.ai'),
+export const PROVIDERS: Record<ProviderId, Provider> = {
+  openai: openaiCompatible('https://api.openai.com'),
+  xai: openaiCompatible('https://api.x.ai'),
   anthropic,
   gemini,
 };
-
-export function getProvider(id: ProviderId): Provider {
-  return providers[id];
-}
 
 // Mid-tier general models, picked for quality per dollar on a per-application basis.
 // Checked against each vendor's model docs on 2026-10-23; users can pick another in Advanced settings.

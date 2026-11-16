@@ -13,7 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('exportAll', () => {
   it('zips the memory, approved resumes, the log and supporting documents', async () => {
     await addFact({ kind: 'confirmed', text: 'Used Rust' }, 'manual');
-    await db.variants.put({ id: 'v1', jobKey: 'k', applicationId: 'a1', language: 'en', markdown: '# R', pdf: new Uint8Array([37, 80, 68, 70]), version: 1, status: 'approved', fileBase: 'jane-doe-resume-acme', createdAt: '', updatedAt: '' });
+    await db.variants.put({ id: 'v1', jobKey: 'k', applicationId: 'a1', language: 'en', markdown: '# R', pdf: new Uint8Array([37, 80, 68, 70]), status: 'approved', fileBase: 'jane-doe-resume-acme', createdAt: '', updatedAt: '' });
     await db.supportingDocs.put({ id: 'd1', name: 'github.md', text: 'tiny-retry' });
     const zip = await JSZip.loadAsync(await (await exportAll()).arrayBuffer());
     expect(Object.keys(zip.files).filter((n) => !zip.files[n]!.dir).sort()).toEqual([

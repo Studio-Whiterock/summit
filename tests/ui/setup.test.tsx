@@ -6,7 +6,7 @@ const activate = vi.fn();
 vi.mock('../../src/lib/license/lemon', () => ({ activate, gate: () => ({ canTailor: true, reason: 'ok' }) }));
 const listModels = vi.fn(async () => ['claude-sonnet-5-5', 'claude-opus-5-5']);
 vi.mock('../../src/lib/ai/registry', () => ({
-  getProvider: () => ({ listModels }),
+  PROVIDERS: { openai: { listModels }, anthropic: { listModels }, gemini: { listModels }, xai: { listModels } },
   DEFAULT_MODELS: { openai: 'gpt-6.1-sol', anthropic: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', xai: 'grok-4.7' },
   PROVIDER_NAMES: { openai: 'OpenAI', anthropic: 'Anthropic', gemini: 'Google Gemini', xai: 'xAI Grok' },
 }));

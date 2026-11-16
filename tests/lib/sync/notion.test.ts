@@ -56,7 +56,7 @@ describe('setup', () => {
 
 describe('notionTarget', () => {
   const app = { id: 'a1', company: 'Acme', role: 'Backend', preparedAt: '2026-10-23', postingUrl: 'https://jobs.lever.co/acme/1', site: 'lever' as const, variantId: 'v1' };
-  const variant = { id: 'v1', jobKey: 'k', applicationId: 'a1', language: 'en', markdown: '#', pdf: new Uint8Array([37, 80]), version: 1, status: 'approved' as const, fileBase: 'jane-doe-resume-acme', createdAt: '', updatedAt: '' };
+  const variant = { id: 'v1', jobKey: 'k', applicationId: 'a1', language: 'en', markdown: '#', pdf: new Uint8Array([37, 80]), status: 'approved' as const, fileBase: 'jane-doe-resume-acme', createdAt: '', updatedAt: '' };
   const csv = { path: 'applications.csv', content: 'x', mime: 'text/csv' };
   const pdf = { path: 'resumes/jane-doe-resume-acme.pdf', content: new Uint8Array([37, 80]), mime: 'application/pdf' };
 

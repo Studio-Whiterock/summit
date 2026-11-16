@@ -7,7 +7,7 @@ export interface Gate {
   reason: GateReason;
 }
 
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 export const RECHECK_AFTER_DAYS = 7;
 export const OFFLINE_GRACE_DAYS = 30;
 

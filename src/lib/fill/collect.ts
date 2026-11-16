@@ -18,20 +18,10 @@ export interface CollectOptions {
 const SKIP_TYPES = new Set(['hidden', 'submit', 'button', 'search', 'image', 'reset']);
 
 function kindOf(el: HTMLElement): FieldKind {
-  if (el instanceof HTMLTextAreaElement) return 'textarea';
   if (el instanceof HTMLSelectElement) return 'select';
+  if (el instanceof HTMLTextAreaElement) return 'text';
   if (!(el instanceof HTMLInputElement)) return 'custom';
-  switch (el.type) {
-    case 'email':
-    case 'tel':
-    case 'url':
-    case 'file':
-    case 'radio':
-    case 'checkbox':
-      return el.type;
-    default:
-      return 'text';
-  }
+  return el.type === 'file' || el.type === 'radio' || el.type === 'checkbox' ? el.type : 'text';
 }
 
 export function collectFields(root: ParentNode, o: CollectOptions = {}): DetectedField[] {

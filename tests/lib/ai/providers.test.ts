@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AiError } from '../../../src/lib/ai/errors';
-import { DEFAULT_MODELS, getProvider } from '../../../src/lib/ai/registry';
+import { DEFAULT_MODELS, PROVIDERS } from '../../../src/lib/ai/registry';
 import type { CompletionRequest } from '../../../src/lib/ai/types';
 
 const schema = { type: 'object', properties: { a: { type: 'string' } }, required: ['a'], additionalProperties: false };
@@ -36,7 +36,7 @@ describe('OpenAI and xAI (Responses API)', () => {
     ['xai', 'https://api.x.ai/v1/responses'],
   ] as const)('%s sends a strict json_schema request and reads the output text', async (id, url) => {
     const f = stubFetch(200, ok);
-    const res = await getProvider(id).complete(req, { apiKey: 'k1', model: 'm1' });
+    const res = await PROVIDERS[id].complete(req, { apiKey: 'k1', model: 'm1' });
     const s = sent(f);
     expect(s.url).toBe(url);
     expect(s.headers.Authorization).toBe('Bearer k1');
@@ -54,14 +54,14 @@ describe('OpenAI and xAI (Responses API)', () => {
 
   it('treats a cut-off response as a bad response', async () => {
     stubFetch(200, { ...ok, status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } });
-    await expect(getProvider('openai').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'bad_response', truncated: true });
+    await expect(PROVIDERS.openai.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'bad_response', truncated: true });
   });
 
   it('maps insufficient_quota to no_credit and other 429s to rate_limit', async () => {
     stubFetch(429, { error: { code: 'insufficient_quota', message: 'You exceeded your current quota' } });
-    await expect(getProvider('openai').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'no_credit' });
+    await expect(PROVIDERS.openai.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'no_credit' });
     stubFetch(429, { error: { code: 'rate_limit_exceeded', message: 'slow down' } });
-    await expect(getProvider('xai').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'rate_limit' });
+    await expect(PROVIDERS.xai.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'rate_limit' });
   });
 });
 
@@ -78,7 +78,7 @@ describe('Anthropic', () => {
   // Sonnet 5.5 / Opus 5.5 / Fable 5.1 reject forced tool_choice with a 400, so structured output uses output_config.format.
   it('sends a json_schema output format (no forced tool) and the browser-access header', async () => {
     const f = stubFetch(200, ok);
-    const res = await getProvider('anthropic').complete(req, { apiKey: 'sk-ant', model: 'claude-sonnet-5-5' });
+    const res = await PROVIDERS.anthropic.complete(req, { apiKey: 'sk-ant', model: 'claude-sonnet-5-5' });
     const s = sent(f);
     expect(s.url).toBe('https://api.anthropic.com/v1/messages');
     expect(s.headers['x-api-key']).toBe('sk-ant');
@@ -98,14 +98,14 @@ describe('Anthropic', () => {
   it('reads plain text replies when no schema is given', async () => {
     stubFetch(200, { content: [{ type: 'text', text: 'Hello' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } });
     const f = vi.mocked(fetch);
-    const res = await getProvider('anthropic').complete({ system: 's', messages: [{ role: 'user', content: 'x' }] }, { apiKey: 'k', model: 'm' });
+    const res = await PROVIDERS.anthropic.complete({ system: 's', messages: [{ role: 'user', content: 'x' }] }, { apiKey: 'k', model: 'm' });
     expect(res.text).toBe('Hello');
     expect(sent(f).body.output_config).toEqual({ effort: 'medium' });
   });
 
   it('maps a low credit balance to no_credit', async () => {
     stubFetch(400, { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } });
-    await expect(getProvider('anthropic').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'no_credit' });
+    await expect(PROVIDERS.anthropic.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'no_credit' });
   });
 });
 
@@ -117,7 +117,7 @@ describe('Gemini', () => {
 
   it('sends systemInstruction and a JSON schema in generationConfig', async () => {
     const f = stubFetch(200, ok);
-    const res = await getProvider('gemini').complete(
+    const res = await PROVIDERS.gemini.complete(
       { ...req, messages: [{ role: 'user', content: 'Hi' }, { role: 'assistant', content: 'Yo' }, { role: 'user', content: 'Again' }] },
       { apiKey: 'g-key', model: 'gemini-3.8-flash' },
     );
@@ -138,43 +138,43 @@ describe('Gemini', () => {
 
   it('maps API_KEY_INVALID to invalid_key', async () => {
     stubFetch(400, { error: { code: 400, status: 'INVALID_ARGUMENT', message: 'API key not valid.', details: [{ reason: 'API_KEY_INVALID' }] } });
-    await expect(getProvider('gemini').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'invalid_key' });
+    await expect(PROVIDERS.gemini.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'invalid_key' });
   });
 
   it('treats a MAX_TOKENS finish as a bad response', async () => {
     stubFetch(200, { ...ok, candidates: [{ content: { parts: [{ text: '{"a":' }] }, finishReason: 'MAX_TOKENS' }] });
-    await expect(getProvider('gemini').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'bad_response', truncated: true });
+    await expect(PROVIDERS.gemini.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'bad_response', truncated: true });
   });
 
   it('marks an Anthropic max_tokens stop as cut off', async () => {
     stubFetch(200, { content: [{ type: 'text', text: 'partial' }], stop_reason: 'max_tokens', usage: { input_tokens: 1, output_tokens: 1 } });
-    await expect(getProvider('anthropic').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'bad_response', truncated: true });
+    await expect(PROVIDERS.anthropic.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'bad_response', truncated: true });
   });
 });
 
 describe('shared error handling', () => {
   it.each(['openai', 'anthropic', 'gemini', 'xai'] as const)('%s: 401 rejects as invalid_key from listModels', async (id) => {
     stubFetch(401, { error: { message: 'bad key' } });
-    const err = await getProvider(id).listModels('nope').catch((e) => e);
+    const err = await PROVIDERS[id].listModels('nope').catch((e) => e);
     expect(err).toBeInstanceOf(AiError);
     expect(err.kind).toBe('invalid_key');
   });
 
   it('maps a network failure to network', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    await expect(getProvider('openai').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'network' });
+    await expect(PROVIDERS.openai.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'network' });
   });
 
   it('maps an abort to timeout', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('The operation was aborted.', 'AbortError')));
-    await expect(getProvider('gemini').complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'timeout' });
+    await expect(PROVIDERS.gemini.complete(req, { apiKey: 'k', model: 'm' })).rejects.toMatchObject({ kind: 'timeout' });
   });
 
   it('lists models from each provider', async () => {
     stubFetch(200, { data: [{ id: 'gpt-6.1-sol' }, { id: 'gpt-6-luna' }] });
-    expect(await getProvider('openai').listModels('k')).toEqual(['gpt-6.1-sol', 'gpt-6-luna']);
+    expect(await PROVIDERS.openai.listModels('k')).toEqual(['gpt-6.1-sol', 'gpt-6-luna']);
     stubFetch(200, { models: [{ name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] }, { name: 'models/embed', supportedGenerationMethods: ['embedContent'] }] });
-    expect(await getProvider('gemini').listModels('k')).toEqual(['gemini-3.8-flash']);
+    expect(await PROVIDERS.gemini.listModels('k')).toEqual(['gemini-3.8-flash']);
   });
 
   it('has a default model for every provider', () => {

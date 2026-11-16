@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearMarks } from '../../../src/lib/fill/dom';
-import { findFields, fillForm, ReadOnlySiteError, replaceResume, watchWorkdaySteps } from '../../../src/lib/fill/run';
+import { watchWorkdaySteps } from '../../../src/lib/fill/adapters/workday';
+import { findFields, fillForm, replaceResume } from '../../../src/lib/fill/run';
 import type { Profile, SiteId } from '../../../src/lib/types';
 
 const html = (name: string) => readFileSync(`tests/fixtures/sites/${name}.html`, 'utf8');
@@ -38,7 +39,7 @@ describe.each<[string, SiteId, string[]]>([
     const fields = findFields(load(fixture), site);
     const found = fields.map((f) => f.key);
     for (const k of keys) expect(found).toContain(k);
-    expect(fields.some((f) => f.key === null && (f.kind === 'textarea' || f.kind === 'text'))).toBe(true);
+    expect(fields.some((f) => f.key === null && f.kind === 'text')).toBe(true);
   });
 
   it('fills the resume and leaves free text for the user, without clicking anything', () => {
@@ -56,7 +57,7 @@ describe.each<[string, SiteId, string[]]>([
     expect(reports[resumeIdx]).toMatchObject({ status: 'filled', value: 'jane-doe-resume-acme.pdf' });
     expect((fields[resumeIdx]!.el as HTMLInputElement).files?.[0]?.name).toBe('jane-doe-resume-acme.pdf');
     fields.forEach((f, i) => {
-      if (f.kind === 'textarea' && f.key === null) expect(reports[i]!.status).toBe('you');
+      if (f.kind === 'text' && f.key === null) expect(reports[i]!.status).toBe('you');
     });
     expect(clicks).not.toHaveBeenCalled();
     expect(submits).not.toHaveBeenCalled();
@@ -185,8 +186,8 @@ describe('fill status rules', () => {
 });
 
 describe('read-only and unknown sites', () => {
-  it.each(['linkedin', 'indeed', 'generic'] as const)('refuses to fill on %s', (site) => {
-    expect(() => fillForm(load('linkedin-posting'), site, profile, resume())).toThrow(ReadOnlySiteError);
+  it.each(['linkedin', 'indeed', 'generic'] as const)('finds and fills nothing on %s', (site) => {
+    expect(fillForm(load('linkedin-posting'), site, profile, resume())).toEqual([]);
   });
 });
 

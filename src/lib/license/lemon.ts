@@ -3,13 +3,10 @@ import { config } from '../../config';
 import { netFetch } from '../net';
 import { license } from '../storage/settings';
 import type { LicenseState } from '../types';
-import { RECHECK_AFTER_DAYS } from './gate';
-
-export { gate, type Gate, type GateReason } from './gate';
+import { DAY, RECHECK_AFTER_DAYS } from './gate';
 
 const BASE = 'https://api.lemonsqueezy.com/v1/licenses';
 const INSTANCE_NAME = 'summit on Chrome';
-const DAY = 86_400_000;
 
 export class LicenseError extends Error {
   constructor(

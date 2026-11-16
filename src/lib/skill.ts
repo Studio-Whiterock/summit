@@ -1,9 +1,7 @@
 // The vendored tailored-resume skill (skill/, pinned in skill/SKILL_COMMIT). Prompts are built from these sections.
 import skillMd from '../../skill/SKILL.md?raw';
 import formatMd from '../../skill/format.md?raw';
-import factsTemplateMd from '../../skill/facts-template.md?raw';
 import exampleResumeMd from '../../skill/example-resume.md?raw';
-import skillCommit from '../../skill/SKILL_COMMIT?raw';
 
 /** The text from `heading` up to the next heading of the same or higher level. */
 export function sectionOf(md: string, heading: string): string {
@@ -27,10 +25,7 @@ export const skill = {
   workflow: sectionOf(skillMd, '## Workflow for a new posting'),
   trimOrder: sectionOf(skillMd, "### If it's over the page target, trim in this order"),
   bootstrap: sectionOf(skillMd, '### First run: bootstrap'),
-  reportQuestions: sectionOf(skillMd, '## Report format'),
   format: formatMd.trim(),
-  factsTemplate: factsTemplateMd,
-  commit: skillCommit.trim(),
 };
 
 export const exampleResume = exampleResumeMd;

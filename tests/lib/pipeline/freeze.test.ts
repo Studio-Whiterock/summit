@@ -5,7 +5,7 @@ vi.mock('../../../src/lib/sync/queue', () => ({ requestSync }));
 const { db } = await import('../../../src/lib/storage/db');
 const { freezeAllApproved } = await import('../../../src/lib/pipeline/freeze');
 
-const v = (id: string, status: 'draft' | 'approved' | 'sent') => ({ id, jobKey: `k:${id}`, applicationId: null, language: 'en', markdown: '', pdf: null, version: 1, status, fileBase: id, createdAt: '', updatedAt: '' });
+const v = (id: string, status: 'draft' | 'approved' | 'sent') => ({ id, jobKey: `k:${id}`, applicationId: null, language: 'en', markdown: '', pdf: null, status, fileBase: id, createdAt: '', updatedAt: '' });
 
 beforeEach(async () => {
   requestSync.mockClear();

@@ -52,7 +52,7 @@ export async function readActiveTab(): Promise<ActiveRead> {
   const fillable = results.some((r) => r.result && canFill(r.result.site));
   if (!best?.result) {
     const site = detectSite(tab.url);
-    return { ...where, frameId: 0, url: tab.url, site, read: { text: '', status: 'too_short' }, fillable: fillable || canFill(site) };
+    return { ...where, frameId: 0, url: tab.url, site, read: { text: '' }, fillable: fillable || canFill(site) };
   }
   return { ...where, frameId: best.frameId, url: best.result.url, site: best.result.site, read: best.result.read, fillable };
 }
