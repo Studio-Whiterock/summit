@@ -29,7 +29,7 @@ describe('Memory', () => {
     const item = (await screen.findByText('Used Rust in side projects')).closest('li')!;
     await userEvent.click(within(item).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(screen.queryByText('Used Rust in side projects')).toBeNull());
-    expect(requestSync).toHaveBeenCalledWith('memory');
+    expect(requestSync).toHaveBeenCalled();
     expect(await db.facts.count()).toBe(0);
   });
 
@@ -72,7 +72,7 @@ describe('Base resume editing', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save base resume' }));
     await waitFor(async () => expect((await db.baseResumes.get('en'))?.markdown).toBe('# Jane\n## Experience\n**Engineer** | Acme | 2019 – 2024'));
     expect((await db.baseResumes.get('en'))?.approved).toBe(true);
-    expect(requestSync).toHaveBeenCalledWith('memory');
+    expect(requestSync).toHaveBeenCalled();
   });
 });
 

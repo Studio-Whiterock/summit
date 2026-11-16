@@ -64,7 +64,7 @@ describe('notionTarget', () => {
     await db.applications.put(app);
     await db.variants.put(variant);
     notionFetch();
-    await notionTarget.push([csv, pdf], [csv, pdf]);
+    await notionTarget.push([csv, pdf]);
     const create = calls.find((c) => c.method === 'POST' && c.url === 'https://api.notion.com/v1/pages')!;
     expect(json(create).parent).toEqual({ type: 'data_source_id', data_source_id: 'ds-1' });
     expect(json(create).properties).toMatchObject({
@@ -77,7 +77,7 @@ describe('notionTarget', () => {
     expect(calls.some((c) => c.url === 'https://api.notion.com/v1/file_uploads/up-1/send' && c.body instanceof FormData)).toBe(true);
 
     calls = [];
-    await notionTarget.push([csv], [csv, pdf]);
+    await notionTarget.push([csv]);
     expect(calls.filter((c) => c.url === 'https://api.notion.com/v1/pages' && c.method === 'POST')).toHaveLength(0);
     const update = calls.find((c) => c.method === 'PATCH' && c.url.startsWith('https://api.notion.com/v1/pages/'))!;
     expect(update.url).toBe('https://api.notion.com/v1/pages/page-1');
@@ -87,12 +87,12 @@ describe('notionTarget', () => {
   it('replaces the content of the Facts page when facts.md changes', async () => {
     const facts = { path: 'memory/facts.md', content: '# Facts ledger\n- one', mime: 'text/markdown' };
     notionFetch();
-    await notionTarget.push([facts], [facts]);
+    await notionTarget.push([facts]);
     const page = calls.find((c) => c.method === 'POST' && c.url === 'https://api.notion.com/v1/pages')!;
     expect(json(page)).toMatchObject({ parent: { page_id: 'root-1' }, properties: { title: { title: [{ text: { content: 'Facts' } }] } } });
     calls = [];
     notionFetch((c) => (c.method === 'GET' ? Response.json({ results: [{ id: 'b1' }, { id: 'b2' }], has_more: false }) : undefined));
-    await notionTarget.push([{ ...facts, content: '# Facts ledger\n- two' }], [facts]);
+    await notionTarget.push([{ ...facts, content: '# Facts ledger\n- two' }]);
     expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.url)).toEqual(['https://api.notion.com/v1/blocks/b1', 'https://api.notion.com/v1/blocks/b2']);
     const append = calls.find((c) => c.method === 'PATCH' && c.url.endsWith('/children'))!;
     expect(append.url).toBe('https://api.notion.com/v1/blocks/page-1/children');
@@ -109,13 +109,13 @@ describe('notionTarget', () => {
       return undefined;
     });
     const facts = { path: 'memory/facts.md', content: 'x', mime: 'text/markdown' };
-    await notionTarget.push([facts], [facts]);
+    await notionTarget.push([facts]);
     expect(calls[0]!.url).toBe(calls[1]!.url);
   });
 
   it('asks to reconnect when the token is rejected', async () => {
     notionFetch(() => new Response('{}', { status: 401 }));
     const facts = { path: 'memory/facts.md', content: 'x', mime: 'text/markdown' };
-    await expect(notionTarget.push([facts], [facts])).rejects.toBeInstanceOf(SyncReconnectError);
+    await expect(notionTarget.push([facts])).rejects.toBeInstanceOf(SyncReconnectError);
   });
 });

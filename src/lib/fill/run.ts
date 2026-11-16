@@ -1,6 +1,5 @@
 // Fills a supported application form from the profile and the approved resume (spec §8.4).
 // Never clicks, never submits; every touched field is marked for the user to review.
-import { isReadOnly } from '../sites/detect';
 import type { Profile, SiteId } from '../types';
 import { ashby } from './adapters/ashby';
 import { greenhouse } from './adapters/greenhouse';
@@ -12,11 +11,6 @@ import type { DetectedField, FieldReport, FieldStatus } from './types';
 
 export { watchWorkdaySteps } from './adapters/workday';
 
-export interface FormAdapter {
-  site: SiteId;
-  findFields(doc: Document): DetectedField[];
-}
-
 export class ReadOnlySiteError extends Error {
   constructor(site: SiteId) {
     super(site === 'generic' ? "summit doesn't fill forms on this site." : 'summit only reads postings on this site; it never fills its forms.');
@@ -24,16 +18,13 @@ export class ReadOnlySiteError extends Error {
   }
 }
 
-const ADAPTERS: Partial<Record<SiteId, FormAdapter>> = { greenhouse, lever, ashby, workday };
-
-function adapterFor(site: SiteId): FormAdapter {
-  const a = ADAPTERS[site];
-  if (!a || isReadOnly(site)) throw new ReadOnlySiteError(site);
-  return a;
-}
+// LinkedIn and Indeed have no adapter on purpose: summit never writes to their pages.
+const ADAPTERS: Partial<Record<SiteId, (doc: Document) => DetectedField[]>> = { greenhouse, lever, ashby, workday };
 
 export function findFields(doc: Document, site: SiteId): DetectedField[] {
-  return adapterFor(site).findFields(doc);
+  const find = ADAPTERS[site];
+  if (!find) throw new ReadOnlySiteError(site);
+  return find(doc);
 }
 
 /** Hidden inputs (styled upload widgets) are marked on their nearest visible container. */

@@ -20,6 +20,16 @@ export function useStorageItem<T>(item: WxtStorageItem<T, Record<string, unknown
   return [value, set];
 }
 
+/** Saves a blob as a download, through a temporary object URL. */
+export function saveBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** An object URL for PDF bytes, revoked when the bytes change or the component unmounts. */
 export function usePdfUrl(pdf: Uint8Array | null | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);

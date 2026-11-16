@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getBaseResume, pickBaseResume, putBaseResume } from '../../../src/lib/memory/baseResumes';
+import { pickBaseResume, putBaseResume } from '../../../src/lib/memory/baseResumes';
 import { addFact, deleteFact, knownTopics, listFacts, renderFactsMd, updateFact } from '../../../src/lib/memory/facts';
 import { db } from '../../../src/lib/storage/db';
 import type { Preferences } from '../../../src/lib/types';
@@ -91,6 +91,6 @@ describe('base resumes', () => {
   it('ignores base resumes the user has not approved', async () => {
     await putBaseResume(resume('en', false));
     expect(await pickBaseResume('en')).toBeNull();
-    expect(await getBaseResume('en')).toEqual(resume('en', false));
+    expect(await db.baseResumes.get('en')).toEqual(resume('en', false));
   });
 });

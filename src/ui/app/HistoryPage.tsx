@@ -73,7 +73,7 @@ export function HistoryPage() {
                   className="text-muted"
                   onClick={async () => {
                     await db.applications.delete(a.id);
-                    requestSync('history');
+                    requestSync();
                   }}
                 >
                   Delete record

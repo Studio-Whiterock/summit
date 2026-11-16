@@ -4,7 +4,7 @@ import { netFetch } from '../net';
 import { db } from '../storage/db';
 import { sync as syncSettings } from '../storage/settings';
 import { mdToNotionBlocks } from './mdToNotion';
-import { SyncReconnectError, type SyncFile, type SyncTarget } from './types';
+import { remoteId, setRemoteId, SyncReconnectError, type SyncFile, type SyncTarget } from './types';
 
 const API = 'https://api.notion.com/v1';
 const VERSION = '2026-03-11';
@@ -60,14 +60,6 @@ export async function setupNotion(token: string, parentPageId: string): Promise<
   return ids;
 }
 
-async function cached(path: string): Promise<string | undefined> {
-  return (await db.syncState.get(['notion', path]))?.remoteId;
-}
-
-async function remember(path: string, id: string): Promise<void> {
-  const row = await db.syncState.get(['notion', path]);
-  await db.syncState.put({ hash: '', syncedAt: '', ...row, target: 'notion', path, remoteId: id });
-}
 
 function memoryTitle(path: string): string {
   const name = path.split('/').pop()!;
@@ -90,14 +82,14 @@ async function replaceChildren(token: string, pageId: string, blocks: object[]) 
 
 async function syncMemoryPage(token: string, rootPageId: string, f: SyncFile) {
   const blocks = mdToNotionBlocks(String(f.content));
-  const id = await cached(f.path);
+  const id = await remoteId('notion', f.path);
   if (id) return replaceChildren(token, id, blocks);
   const page = await request(token, 'POST', '/pages', {
     parent: { page_id: rootPageId },
     properties: { title: { title: text(memoryTitle(f.path)) } },
     children: blocks.slice(0, CHUNK),
   });
-  await remember(f.path, page.id as string);
+  await setRemoteId('notion', f.path, page.id as string);
   for (let i = CHUNK; i < blocks.length; i += CHUNK) await request(token, 'PATCH', `/blocks/${page.id}/children`, { children: blocks.slice(i, i + CHUNK) });
 }
 
@@ -114,7 +106,7 @@ async function syncApplications(token: string, dataSourceId: string, changedPdfs
   for (const a of await db.applications.toArray()) {
     const v = variants.get(a.variantId);
     const key = `app:${a.id}`;
-    const pageId = await cached(key);
+    const pageId = await remoteId('notion', key);
     const pdfName = v ? `${v.fileBase}.pdf` : undefined;
     const attach = !!(v?.pdf && pdfName && (!pageId || changedPdfs.has(`resumes/${pdfName}`)));
     const properties: Record<string, unknown> = {
@@ -128,17 +120,13 @@ async function syncApplications(token: string, dataSourceId: string, changedPdfs
     if (pageId) await request(token, 'PATCH', `/pages/${pageId}`, { properties });
     else {
       const page = await request(token, 'POST', '/pages', { parent: { type: 'data_source_id', data_source_id: dataSourceId }, properties });
-      await remember(key, page.id as string);
+      await setRemoteId('notion', key, page.id as string);
     }
   }
 }
 
 export const notionTarget: SyncTarget = {
   id: 'notion',
-  async status() {
-    const n = (await syncSettings.getValue()).notion;
-    return n.token && n.rootPageId && n.dataSourceId ? 'ok' : 'needs_reconnect';
-  },
   async push(changed) {
     const n = (await syncSettings.getValue()).notion;
     if (!n.token || !n.rootPageId || !n.dataSourceId) throw new SyncReconnectError('Finish connecting Notion in summit\'s settings.');

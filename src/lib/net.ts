@@ -1,7 +1,5 @@
 import { ALLOWED_HOSTS } from './hosts';
 
-export { ALLOWED_HOSTS };
-
 export class BlockedHostError extends Error {
   constructor(url: string) {
     super(`summit does not contact ${url}`);

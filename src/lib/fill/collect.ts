@@ -36,7 +36,7 @@ function kindOf(el: HTMLElement): FieldKind {
 
 export function collectFields(root: ParentNode, o: CollectOptions = {}): DetectedField[] {
   const out: DetectedField[] = [];
-  const groups = new Map<string, DetectedField>();
+  const groups = new Set<string>();
   const elements = Array.from(root.querySelectorAll<HTMLElement>('input, select, textarea'));
   const extra = o.extra?.(root) ?? [];
   const all = [...elements, ...extra].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
@@ -50,7 +50,6 @@ export function collectFields(root: ParentNode, o: CollectOptions = {}): Detecte
 
     const custom = extra.includes(el) || el.getAttribute('role') === 'combobox' || !!o.isCustom?.(el);
     const kind: FieldKind = custom ? 'custom' : kindOf(el);
-    const required = (el as HTMLInputElement).required || el.getAttribute('aria-required') === 'true';
     const attrs = {
       name: el.getAttribute('name') ?? undefined,
       id: el.id || undefined,
@@ -60,23 +59,18 @@ export function collectFields(root: ParentNode, o: CollectOptions = {}): Detecte
 
     if (kind === 'radio' || kind === 'checkbox') {
       const groupKey = attrs.name ?? el.id;
-      const existing = groups.get(groupKey);
-      if (existing) {
-        existing.required ||= required;
-        continue;
-      }
+      if (groups.has(groupKey)) continue;
+      groups.add(groupKey);
       const label =
         o.labelFor?.(el) || o.groupLabel?.(el) || el.closest('fieldset')?.querySelector('legend')?.textContent?.trim() || labelOf(el);
-      const field: DetectedField = { el, label, key: labelToKey(label, {}), kind, required, confidence: 'label' };
-      groups.set(groupKey, field);
-      out.push(field);
+      out.push({ el, label, key: labelToKey(label, {}), kind, confidence: 'label' });
       continue;
     }
 
     const label = o.labelFor?.(el) || (custom ? o.groupLabel?.(el) : undefined) || labelOf(el) || o.groupLabel?.(el) || '';
     const exact = o.exact?.(el);
-    if (exact !== undefined) out.push({ el, label, key: exact, kind, required, confidence: 'exact' });
-    else out.push({ el, label, key: labelToKey(label, attrs), kind, required, confidence: 'label' });
+    if (exact !== undefined) out.push({ el, label, key: exact, kind, confidence: 'exact' });
+    else out.push({ el, label, key: labelToKey(label, attrs), kind, confidence: 'label' });
   }
   return out;
 }

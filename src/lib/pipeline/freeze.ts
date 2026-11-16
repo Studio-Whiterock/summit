@@ -9,7 +9,7 @@ export async function freezeJob(jobKey: string): Promise<void> {
   const v = await db.variants.get(ctx.variantId);
   if (v?.status === 'approved') {
     await db.variants.put({ ...v, status: 'sent', updatedAt: new Date().toISOString() });
-    requestSync('sent');
+    requestSync();
   }
 }
 
@@ -22,6 +22,6 @@ export async function freezeAllApproved(): Promise<number> {
   if (!approved.length) return 0;
   const at = new Date().toISOString();
   await db.variants.bulkPut(approved.map((v) => ({ ...v, status: 'sent' as const, updatedAt: at })));
-  requestSync('sent');
+  requestSync();
   return approved.length;
 }

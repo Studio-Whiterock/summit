@@ -1,4 +1,5 @@
-// Regenerates the ingestion fixtures. Run from the repo root: node tests/fixtures/ingest/make-fixtures.mjs
+// Regenerates the ingestion fixtures (they're committed, so docx isn't a dependency). Run from the repo root:
+// pnpm add -D docx && node tests/fixtures/ingest/make-fixtures.mjs && pnpm remove docx
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { Document, Packer, Paragraph, TextRun } from 'docx';
 import pdfMake from 'pdfmake/build/pdfmake.js';

@@ -47,11 +47,11 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
     const trimmed = key.trim();
     setState('testing');
     try {
-      await getProvider(id).testKey(trimmed);
+      const list = await getProvider(id).listModels(trimmed);
       await setSettings({ ...settings, active: id, keys: { ...settings.keys, [id]: trimmed } });
       setState('ok');
       setKey('');
-      getProvider(id).listModels(trimmed).then(setModels, () => setModels([]));
+      setModels(list);
     } catch (e) {
       setError(keyErrorMessage(e, id));
       setState('error');

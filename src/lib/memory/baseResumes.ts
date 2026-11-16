@@ -2,22 +2,14 @@ import { db } from '../storage/db';
 import { requestSync } from '../sync/queue';
 import type { BaseResume } from '../types';
 
-export function getBaseResume(language: string): Promise<BaseResume | undefined> {
-  return db.baseResumes.get(language);
-}
-
 export async function putBaseResume(r: BaseResume): Promise<void> {
   await db.baseResumes.put(r);
-  requestSync('memory');
+  requestSync();
 }
 
 export async function deleteBaseResume(language: string): Promise<void> {
   await db.baseResumes.delete(language);
-  requestSync('memory');
-}
-
-export function listBaseResumes(): Promise<BaseResume[]> {
-  return db.baseResumes.toArray();
+  requestSync();
 }
 
 /**

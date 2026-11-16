@@ -40,7 +40,7 @@ function actions(): JobActions {
 const ok = { canTailor: true, reason: 'ok' as const };
 const view = (over: Partial<Parameters<typeof JobView>[0]>) => {
   const a = actions();
-  const props = { ctx: base, gate: ok, actions: a, busy: null, error: null, ...over };
+  const props = { ctx: base, gate: ok, actions: a, busy: null, error: null, canFill: true, ...over };
   const r = render(<JobView {...props} />);
   return { a, ...r, rerenderWith: (more: Partial<typeof props>) => r.rerender(<JobView {...props} {...more} />) };
 };
@@ -78,7 +78,7 @@ describe('JobView', () => {
   });
 
   it('on LinkedIn the resume is only approved, never filled', () => {
-    view({ ctx: { ...base, site: 'linkedin', step: 'written', answered: ['q1', 'q2'], variantId: 'v1', review }, variant });
+    view({ ctx: { ...base, site: 'linkedin', step: 'written', answered: ['q1', 'q2'], variantId: 'v1', review }, variant, canFill: false });
     expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /fill/i })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Fill the form' })).toBeNull();
@@ -112,7 +112,7 @@ describe('JobView', () => {
   it('sends a device without a license to Settings, and hides Buy when the build has no checkout link', async () => {
     const openSettings = vi.fn();
     const a = { ...actions(), buy: undefined, openSettings };
-    render(<JobView ctx={base} gate={{ canTailor: false, reason: 'no_license' }} actions={a} busy={null} error={null} />);
+    render(<JobView ctx={base} gate={{ canTailor: false, reason: 'no_license' }} actions={a} busy={null} error={null} canFill />);
     expect(screen.getByRole('alert')).toHaveTextContent("summit isn't activated on this device. Add a license key in Settings.");
     expect(screen.queryByRole('button', { name: 'Buy summit' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Re-check license' })).toBeNull();

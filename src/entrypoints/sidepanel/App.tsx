@@ -6,6 +6,6 @@ import { SetupWizard } from '../../ui/setup/SetupWizard';
 export default function App() {
   const [setup] = useStorageItem(setupItem);
   if (!setup) return null;
-  if (!setup.completed) return <SetupWizard onDone={() => {}} />;
+  if (!setup.completed) return <SetupWizard />;
   return <JobPage />;
 }

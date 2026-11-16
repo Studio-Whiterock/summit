@@ -16,7 +16,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let running: Promise<void> | null = null;
 
 /** Debounced: a burst of changes becomes one sync. */
-export function requestSync(_reason: string): void {
+export function requestSync(): void {
   clearTimeout(timer);
   timer = setTimeout(() => void runSync().catch(() => {}), DEBOUNCE_MS);
 }
@@ -43,7 +43,7 @@ async function syncTarget(target: SyncTarget, base: SyncFile[]) {
   const changed = hashed.filter(({ f, hash }) => known.get(f.path)?.hash !== hash);
   const previous = (await statusItem.getValue())[target.id];
   try {
-    if (changed.length) await target.push(changed.map((c) => c.f), all);
+    if (changed.length) await target.push(changed.map((c) => c.f));
     const at = new Date().toISOString();
     for (const { f, hash } of changed) {
       const row = await db.syncState.get([target.id, f.path]);
