@@ -196,7 +196,7 @@ After rendering, extract the text with pdf.js and check the page count against t
 - UI: the side panel (`chrome.sidePanel`) for setup and the per-job flow, plus a full-page Settings / Memory / History view.
 - Libraries: pdfmake (PDF), pdf.js (reading uploaded PDFs and checking output), mammoth (DOCX), an IndexedDB wrapper such as Dexie.
 - Permissions (expected): `sidePanel`, `storage`, `unlimitedStorage`, `identity`, `activeTab`, `scripting`, `alarms` (for license re-checks and sync retries). Optional host permission `<all_urls>`, requested one site at a time when the user asks summit to read a page on a site it doesn't support. Host permissions for the four ATS domains (including `*.myworkdayjobs.com`), LinkedIn jobs pages, the four AI API hosts, `api.lemonsqueezy.com`, Google APIs, and `api.notion.com`.
-- Visual style: the Claude look used in the mockups (warm cream background, clay accent `#C96442`, serif headings, sans-serif body text). The author asked for "the Claude Design System", but no design system exists in their account. If they provide one, it replaces these tokens.
+- Visual style: the Whiterock Design System (Studio Whiterock). Catppuccin Latte in light mode and Mocha in dark mode (follows the system setting), mauve brand accent (`#8839ef` / `#cba6f7`), Geist for UI text and Geist Mono for data, both bundled locally. Status colours (success, warning, error) are separate from the brand, and in small text the status colour goes in a dot next to readable ink. This replaced the earlier Claude-style tokens (cream, clay `#C96442`, serif headings) from the mockups.
 
 ## 13. Release
 

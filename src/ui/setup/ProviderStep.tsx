@@ -62,11 +62,11 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
     <div className="flex flex-col gap-3">
       <div role="radiogroup" aria-label="AI provider" className="grid grid-cols-2 gap-2">
         {IDS.map((p) => (
-          <label key={p} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-[12.5px] ${id === p ? 'border-clay bg-clay-soft' : 'border-line bg-card'}`}>
+          <label key={p} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-[12.5px] ${id === p ? 'border-brand bg-brand-subtle' : 'border-line bg-card'}`}>
             <input
               type="radio"
               name="provider"
-              className="accent-clay"
+              className="accent-brand"
               checked={id === p}
               onChange={() => {
                 setId(p);
@@ -83,7 +83,7 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
         <>
           <p className="text-[12.5px] text-muted">
             {KEY_HELP[id].text}{' '}
-            <a className="text-clay underline-offset-2 hover:underline" href={KEY_HELP[id].url} target="_blank" rel="noreferrer">
+            <a className="text-brand-on-subtle underline-offset-2 hover:underline" href={KEY_HELP[id].url} target="_blank" rel="noreferrer">
               Open {PROVIDER_NAMES[id]}
             </a>
           </p>
@@ -101,7 +101,10 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
             <Button variant="accent" busy={state === 'testing'} disabled={!key.trim()} onClick={test}>
               Test key
             </Button>
-            {state === 'ok' && <span className="text-[12.5px] font-medium text-ok">Key works.</span>}
+            {state === 'ok' && <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
+                Key works.
+              </span>}
           </div>
           {state === 'error' && <Banner tone="error">{error}</Banner>}
           <p className="text-[12px] text-muted">

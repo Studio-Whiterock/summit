@@ -2,7 +2,7 @@ import type { Evidence, Posting, Tier } from '../../lib/types';
 import { Pill } from '../components/Pill';
 
 const TIER_NAMES: Record<Tier, string> = { P1: 'Must-have', P2: 'Strongly desired', P3: 'Nice to have' };
-const STATUS_TONE = { strong: 'ok', partial: 'warn', gap: 'clay' } as const;
+const STATUS_TONE = { strong: 'ok', partial: 'warn', gap: 'error' } as const;
 const STATUS_WORD = { strong: 'Strong', partial: 'Partial', gap: 'Gap' } as const;
 
 export function coverageCount(evidence: Evidence[]): { covered: number; total: number } {
@@ -16,7 +16,7 @@ export function Coverage({ posting, evidence }: { posting: Posting; evidence: Ev
   return (
     <section aria-label="Coverage" className="flex flex-col gap-2 px-1">
       <div className="flex items-baseline gap-2">
-        <span className="font-serif text-[26px] leading-none font-semibold">
+        <span className="font-mono text-[26px] leading-none font-medium tabular-nums">
           {covered}
           <span className="text-muted"> / {total}</span>
         </span>

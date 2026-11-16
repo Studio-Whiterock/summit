@@ -19,7 +19,7 @@ export function ResumeReview({ variant, review, onRequest, busy, savedFacts, bas
           </span>
         )}
         {url && (
-          <a className="text-clay underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">
+          <a className="text-brand-on-subtle underline-offset-2 hover:underline" href={url} target="_blank" rel="noreferrer">
             Open full preview
           </a>
         )}
@@ -55,7 +55,7 @@ export function ResumeReview({ variant, review, onRequest, busy, savedFacts, bas
               <p className="mt-2 text-[11.5px] text-muted">Lines that differ from your base resume:</p>
               <ul className="mt-1 max-h-56 overflow-auto rounded-lg border border-line bg-card p-2 font-mono text-[11px]">
                 {diff.removed.map((l, i) => (
-                  <li key={`r${i}`} className="text-clay">{`− ${l}`}</li>
+                  <li key={`r${i}`} className="text-error">{`− ${l}`}</li>
                 ))}
                 {diff.added.map((l, i) => (
                   <li key={`a${i}`} className="text-ok">{`+ ${l}`}</li>
@@ -87,7 +87,7 @@ export function ResumeReview({ variant, review, onRequest, busy, savedFacts, bas
           value={request}
           onChange={(e) => setRequest(e.target.value)}
           placeholder='For example "shorter summary"'
-          className="flex-1 rounded-lg border border-line bg-surface px-2 py-1.5 text-[12.5px] focus-visible:outline-2 focus-visible:outline-clay"
+          className="flex-1 rounded-lg border border-line bg-surface px-2 py-1.5 text-[12.5px] focus-visible:outline-2 focus-visible:outline-focus"
         />
         <Button type="submit" variant="primary" busy={busy} disabled={!request.trim()}>
           Send

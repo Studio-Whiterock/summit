@@ -25,7 +25,7 @@ function Download({ v, kind }: { v: Variant; kind: 'pdf' | 'md' }) {
   );
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   return (
-    <a className="text-clay underline-offset-2 hover:underline" href={url} download={`${v.fileBase}.${kind}`}>
+    <a className="text-brand-on-subtle underline-offset-2 hover:underline" href={url} download={`${v.fileBase}.${kind}`}>
       {kind === 'pdf' ? 'PDF' : 'Markdown'}
     </a>
   );

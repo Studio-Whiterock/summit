@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 
-const INPUT = 'w-full rounded-lg border border-line bg-card px-2.5 py-2 text-[13px] text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-clay';
+const INPUT = 'w-full rounded-lg border border-line bg-card px-2.5 py-2 text-[13px] text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-focus';
 
 export function Field({ label, hint, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode }) {
   const id = useId();

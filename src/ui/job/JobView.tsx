@@ -107,7 +107,7 @@ function PasteBox({ onPaste }: { onPaste: (text: string) => void }) {
       <label htmlFor="paste-posting" className="text-[12px] font-medium">
         Paste the job posting
       </label>
-      <textarea id="paste-posting" rows={6} value={text} onChange={(e) => setText(e.target.value)} className="rounded-lg border border-line bg-card p-2 text-[12.5px] focus-visible:outline-2 focus-visible:outline-clay" />
+      <textarea id="paste-posting" rows={6} value={text} onChange={(e) => setText(e.target.value)} className="rounded-lg border border-line bg-card p-2 text-[12.5px] focus-visible:outline-2 focus-visible:outline-focus" />
       <Button variant="accent" disabled={text.trim().length < 30} onClick={() => onPaste(text.trim())}>
         Use this text
       </Button>
@@ -201,7 +201,7 @@ export function JobView(p: JobViewProps) {
     >
       <div className="flex flex-col gap-0.5 px-1">
         <div className="flex items-start gap-2">
-          <h1 className="flex-1 font-serif text-[17px] leading-snug font-semibold">{ctx.posting?.title ?? 'Job posting'}</h1>
+          <h1 className="flex-1 text-[17px] leading-snug font-semibold">{ctx.posting?.title ?? 'Job posting'}</h1>
           <Pill>{SITE_NAMES[ctx.site]}</Pill>
         </div>
         {ctx.posting && (

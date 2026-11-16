@@ -31,7 +31,9 @@ export function setFileInput(el: HTMLInputElement, file: File): void {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-const COLORS: Record<FieldStatus, string> = { filled: '#5A7A4E', check: '#A8742A', you: '#C96442' };
+/* Whiterock Latte roles (success, warning, brand), fixed because host pages don't follow the panel's theme. */
+const COLORS: Record<FieldStatus, string> = { filled: '#40a02b', check: '#df8e1d', you: '#8839ef' };
+const ON: Record<FieldStatus, string> = { filled: '#eff1f5', check: '#4c4f69', you: '#eff1f5' };
 const WORDS: Record<FieldStatus, string> = { filled: 'summit', check: 'check', you: 'you' };
 
 let host: HTMLElement | null = null;
@@ -59,7 +61,7 @@ function overlay(): ShadowRoot {
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>
     .mark { position: absolute; border-radius: 6px; box-sizing: border-box; }
-    .badge { position: absolute; top: -9px; right: 4px; font: 600 10px/1 Inter, system-ui, sans-serif; color: #fff; border-radius: 8px; padding: 3px 6px; }
+    .badge { position: absolute; top: -9px; right: 4px; font: 600 10px/1 system-ui, sans-serif; border-radius: 8px; padding: 3px 6px; }
   </style>`;
   document.documentElement.append(host);
   window.addEventListener('resize', reposition, { passive: true });
@@ -77,6 +79,7 @@ export function mark(el: HTMLElement, status: FieldStatus): void {
   const badge = document.createElement('span');
   badge.className = 'badge';
   badge.style.background = COLORS[status];
+  badge.style.color = ON[status];
   badge.textContent = WORDS[status];
   box.append(badge);
   root.append(box);

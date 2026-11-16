@@ -15,8 +15,8 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/source-serif-4": "^5.3.1",
+    "@fontsource/geist": "^5.3.0",
+    "@fontsource/geist-mono": "^5.3.0",
     "@mozilla/readability": "^0.6.0",
     "dexie": "^4.4.7",
     "jszip": "^3.10.2",

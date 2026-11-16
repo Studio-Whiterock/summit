@@ -108,7 +108,7 @@ function BaseResumes() {
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-serif text-[18px] font-semibold">Base resumes</h2>
+      <h2 className="text-[18px] font-semibold">Base resumes</h2>
       <p className="text-[12.5px] text-muted">Each tailored resume starts from the base resume in the posting's language, or the English one.</p>
       <ul className="flex flex-col gap-2">
         {resumes.map((r) => (
@@ -164,7 +164,7 @@ export function MemoryPage() {
     <div className="flex flex-col gap-6">
       <BaseResumes />
       <section className="flex flex-col gap-3">
-        <h2 className="font-serif text-[18px] font-semibold">Facts</h2>
+        <h2 className="text-[18px] font-semibold">Facts</h2>
         <p className="text-[12.5px] text-muted">Everything you told summit. It reads these before every resume; delete or fix anything that's wrong.</p>
         {GROUPS.map((g) => {
           const items = facts.filter((f) => f.kind === g.kind).sort((a, b) => b.date.localeCompare(a.date));
