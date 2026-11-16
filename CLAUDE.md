@@ -43,3 +43,4 @@ Copy `.env.example` to `.env` to set the Lemon Squeezy ids, the Google OAuth cli
 - The background service worker must stay light: don't import the pipeline, pdfmake or pdf.js into `src/entrypoints/background.ts` (use `src/lib/pipeline/freeze.ts` and similar small modules).
 - Real resumes and facts ledgers never go into the repo, fixtures, issues or logs. Use `skill/example-resume.md`.
 - UI colors and fonts come from the tokens in `src/ui/theme.css`, which follow the Whiterock Design System (Catppuccin Latte/Mocha, mauve brand, Geist + Geist Mono). Use the Tailwind names mapped there, never raw hex. Fonts are bundled locally.
+- Whenever you are creating or making changes to a Chrome extension, create and manage a CHROMEWEBSTORE.md file. You can use the chrome-extensions skill to learn about the format of this file.
