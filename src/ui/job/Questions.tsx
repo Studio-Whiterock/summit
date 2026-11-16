@@ -7,7 +7,7 @@ export type Answer = { optionIndex: number } | { freeText: string } | 'skip';
 function QuestionCard({ q, onAnswer, disabled }: { q: GapQuestion; onAnswer: (a: Answer) => void; disabled: boolean }) {
   const [text, setText] = useState('');
   return (
-    <article className="flex flex-col gap-2 rounded-lg bg-clay-soft p-2.5">
+    <article className="flex flex-col gap-2 rounded-lg bg-brand-subtle p-2.5">
       <p className="text-[13px]">{q.text}</p>
       {q.options.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
@@ -17,7 +17,7 @@ function QuestionCard({ q, onAnswer, disabled }: { q: GapQuestion; onAnswer: (a:
               type="button"
               disabled={disabled}
               onClick={() => onAnswer({ optionIndex: i })}
-              className="rounded-full border border-clay bg-card px-2.5 py-0.5 text-[12px] text-clay hover:bg-clay hover:text-white focus-visible:outline-2 focus-visible:outline-clay disabled:opacity-45"
+              className="rounded-full border border-brand bg-card px-2.5 py-0.5 text-[12px] text-brand-on-subtle hover:bg-brand hover:text-brand-on focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-45"
             >
               {o.label}
             </button>
@@ -30,7 +30,7 @@ function QuestionCard({ q, onAnswer, disabled }: { q: GapQuestion; onAnswer: (a:
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Or answer in your own words"
-          className="flex-1 rounded-lg border border-line bg-card px-2 py-1.5 text-[12.5px] focus-visible:outline-2 focus-visible:outline-clay"
+          className="flex-1 rounded-lg border border-line bg-card px-2 py-1.5 text-[12.5px] focus-visible:outline-2 focus-visible:outline-focus"
         />
         <Button disabled={disabled || !text.trim()} onClick={() => onAnswer({ freeText: text.trim() })}>
           Save answer

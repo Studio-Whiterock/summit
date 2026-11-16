@@ -35,12 +35,12 @@ export function LicenseKeyForm() {
           Activate
         </Button>
         {config.trialUrl && (
-          <a className="text-[12.5px] text-clay underline-offset-2 hover:underline" href={config.trialUrl} target="_blank" rel="noreferrer">
+          <a className="text-[12.5px] text-brand-on-subtle underline-offset-2 hover:underline" href={config.trialUrl} target="_blank" rel="noreferrer">
             Start free 30-day trial
           </a>
         )}
         {config.buyUrl && (
-          <a className="text-[12.5px] text-clay underline-offset-2 hover:underline" href={config.buyUrl} target="_blank" rel="noreferrer">
+          <a className="text-[12.5px] text-brand-on-subtle underline-offset-2 hover:underline" href={config.buyUrl} target="_blank" rel="noreferrer">
             Buy summit
           </a>
         )}

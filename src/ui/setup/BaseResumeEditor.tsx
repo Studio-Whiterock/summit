@@ -35,7 +35,7 @@ export function MarkdownEditor({ value, onChange }: { value: string; onChange: (
         spellCheck={false}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-line bg-surface p-2 font-mono text-[11.5px] leading-relaxed focus-visible:outline-2 focus-visible:outline-clay"
+        className="rounded-lg border border-line bg-surface p-2 font-mono text-[11.5px] leading-relaxed focus-visible:outline-2 focus-visible:outline-focus"
       />
       <span className="text-[11.5px] text-muted">Format: # name, a contact line, ## sections, **Title** | Company | Location | Dates, and - bullets.</span>
       <MarkdownProblems markdown={value} />

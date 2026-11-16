@@ -4,7 +4,7 @@ export type SectionState = 'done' | 'active' | 'waiting';
 
 /** One part of the job page. Done and waiting sections shrink to a single line; only the active one is a full card. */
 export function Section({ n, title, state, summary, children }: { n: number; title: string; state: SectionState; summary?: ReactNode; children?: ReactNode }) {
-  const dot = state === 'done' ? 'bg-ok text-white' : state === 'active' ? 'bg-clay text-white' : 'bg-line text-muted';
+  const dot = state === 'done' ? 'bg-ok text-on-fill' : state === 'active' ? 'bg-brand text-brand-on' : 'bg-line text-muted';
   return (
     <section aria-label={title} className={state === 'active' ? 'rounded-xl border border-line bg-card p-3' : 'px-1 py-1.5'}>
       <div className="flex items-center gap-2">

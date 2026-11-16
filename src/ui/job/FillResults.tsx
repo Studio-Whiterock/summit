@@ -1,6 +1,6 @@
 import type { FieldReport, FieldStatus } from '../../lib/fill/types';
 
-const DOT: Record<FieldStatus, string> = { filled: 'bg-ok', check: 'bg-warn', you: 'bg-clay' };
+const DOT: Record<FieldStatus, string> = { filled: 'bg-ok', check: 'bg-warn', you: 'bg-brand' };
 const WORD: Record<FieldStatus, string> = { filled: 'Filled', check: 'Check this', you: 'Needs you' };
 
 export const flaggedIndexes = (reports: FieldReport[]) => reports.filter((r) => r.status !== 'filled').map((r) => r.index);

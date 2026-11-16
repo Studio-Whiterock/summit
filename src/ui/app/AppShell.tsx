@@ -27,7 +27,7 @@ export function AppShell({ initialTab = 'memory' }: { initialTab?: Tab }) {
                 type="button"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`rounded-lg px-3 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-clay ${tab === t.id ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
+                className={`rounded-lg px-3 py-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-focus ${tab === t.id ? 'bg-brand-subtle font-semibold text-brand-on-subtle' : 'font-medium text-muted hover:bg-hover hover:text-ink'}`}
               >
                 {t.label}
               </button>

@@ -16,7 +16,7 @@ import { SyncSettings } from '../sync/SyncSettings';
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4">
-      <h2 className="font-serif text-[18px] font-semibold">{title}</h2>
+      <h2 className="text-[18px] font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -131,7 +131,7 @@ function DataCard() {
         </Button>
         <p className="mt-1 text-[11.5px] text-muted">A zip with your base resumes, facts, every approved resume and your application log.</p>
       </div>
-      <div className="flex flex-col gap-2 rounded-lg border border-clay/40 p-3">
+      <div className="flex flex-col gap-2 rounded-lg border border-error/40 p-3">
         <p className="text-[12.5px]">Delete all data removes everything summit stored in Chrome: resumes, facts, history, keys and your license on this device. Copies in Drive, Obsidian or Notion stay.</p>
         <Field label="Type delete to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
         <Button

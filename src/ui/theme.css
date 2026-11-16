@@ -1,26 +1,120 @@
 @import 'tailwindcss';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/source-serif-4/400.css';
-@import '@fontsource/source-serif-4/600.css';
+@import '@fontsource/geist/400.css';
+@import '@fontsource/geist/500.css';
+@import '@fontsource/geist/600.css';
+@import '@fontsource/geist/700.css';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/500.css';
 
-/* Claude-style tokens from the brainstorming mockups (spec §12). */
-@theme {
-  --color-bg: #f0eee6;
-  --color-surface: #faf9f5;
-  --color-card: #ffffff;
-  --color-ink: #141413;
-  --color-muted: #6b6a64;
-  --color-line: #e3e0d5;
-  --color-clay: #c96442;
-  --color-clay-soft: #f4e3da;
-  --color-ok: #5a7a4e;
-  --color-ok-soft: #e4ecdd;
-  --color-warn: #a8742a;
-  --color-warn-soft: #f5ead6;
-  --font-serif: 'Source Serif 4', Georgia, serif;
-  --font-sans: Inter, system-ui, sans-serif;
+/* Whiterock Design System (spec §12): Catppuccin Latte in light mode, Mocha in
+   dark mode, mauve brand, Geist + Geist Mono. The --wr-* roles below are copied
+   from the design system's tokens/color.css; components use only the Tailwind
+   names mapped in @theme inline, never raw hex. Fonts are bundled, not CDN. */
+:root {
+  color-scheme: light dark;
+
+  --wr-surface-sunken: #dce0e8;
+  --wr-surface-canvas: #eff1f5;
+  --wr-surface-chrome: #e6e9ef;
+  --wr-surface-raised: #ffffff;
+  --wr-surface-overlay: #e6e9ef;
+  --wr-surface-inset: #ccd0da;
+
+  --wr-text-primary: #4c4f69;
+  --wr-text-secondary: #6c6f85;
+  --wr-text-muted: #8c8fa1;
+  --wr-text-on-fill: #eff1f5;
+
+  --wr-border-subtle: #ccd0da;
+  --wr-border-strong: #acb0be;
+  --wr-border-focus: #8839ef;
+
+  --wr-brand: #8839ef;
+  --wr-brand-hover: #7a33d7;
+  --wr-brand-pressed: #6f2fc4;
+  --wr-brand-on: #eff1f5;
+  --wr-brand-subtle: color-mix(in srgb, #8839ef 14%, #eff1f5);
+  --wr-brand-on-subtle: #6f2fc4;
+
+  --wr-status-success: #40a02b;
+  --wr-status-success-subtle: color-mix(in srgb, #40a02b 14%, #eff1f5);
+  --wr-status-warning: #df8e1d;
+  --wr-status-warning-subtle: color-mix(in srgb, #df8e1d 14%, #eff1f5);
+  --wr-status-error: #d20f39;
+  --wr-status-error-on: #eff1f5;
+  --wr-status-error-subtle: color-mix(in srgb, #d20f39 14%, #eff1f5);
+
+  --wr-state-hover: rgba(76, 79, 105, 0.06);
+  --wr-state-selected: color-mix(in srgb, #8839ef 12%, #eff1f5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wr-surface-sunken: #11111b;
+    --wr-surface-canvas: #1e1e2e;
+    --wr-surface-chrome: #181825;
+    --wr-surface-raised: #313244;
+    --wr-surface-overlay: #45475a;
+    --wr-surface-inset: #11111b;
+
+    --wr-text-primary: #cdd6f4;
+    --wr-text-secondary: #a6adc8;
+    --wr-text-muted: #7f849c;
+    --wr-text-on-fill: #11111b;
+
+    --wr-border-subtle: #313244;
+    --wr-border-strong: #585b70;
+    --wr-border-focus: #cba6f7;
+
+    --wr-brand: #cba6f7;
+    --wr-brand-hover: #d0aff8;
+    --wr-brand-pressed: #bd9ae6;
+    --wr-brand-on: #11111b;
+    --wr-brand-subtle: color-mix(in srgb, #cba6f7 18%, #1e1e2e);
+    --wr-brand-on-subtle: #cba6f7;
+
+    --wr-status-success: #a6e3a1;
+    --wr-status-success-subtle: color-mix(in srgb, #a6e3a1 18%, #1e1e2e);
+    --wr-status-warning: #f9e2af;
+    --wr-status-warning-subtle: color-mix(in srgb, #f9e2af 18%, #1e1e2e);
+    --wr-status-error: #f38ba8;
+    --wr-status-error-on: #11111b;
+    --wr-status-error-subtle: color-mix(in srgb, #f38ba8 18%, #1e1e2e);
+
+    --wr-state-hover: rgba(205, 214, 244, 0.08);
+    --wr-state-selected: color-mix(in srgb, #cba6f7 16%, #1e1e2e);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--wr-surface-chrome);
+  --color-surface: var(--wr-surface-canvas);
+  --color-card: var(--wr-surface-raised);
+  --color-overlay: var(--wr-surface-overlay);
+  --color-ink: var(--wr-text-primary);
+  --color-muted: var(--wr-text-secondary);
+  --color-faint: var(--wr-text-muted);
+  --color-on-fill: var(--wr-text-on-fill);
+  --color-line: var(--wr-border-subtle);
+  --color-line-strong: var(--wr-border-strong);
+  --color-focus: var(--wr-border-focus);
+  --color-brand: var(--wr-brand);
+  --color-brand-hover: var(--wr-brand-hover);
+  --color-brand-pressed: var(--wr-brand-pressed);
+  --color-brand-on: var(--wr-brand-on);
+  --color-brand-subtle: var(--wr-brand-subtle);
+  --color-brand-on-subtle: var(--wr-brand-on-subtle);
+  --color-ok: var(--wr-status-success);
+  --color-ok-soft: var(--wr-status-success-subtle);
+  --color-warn: var(--wr-status-warning);
+  --color-warn-soft: var(--wr-status-warning-subtle);
+  --color-error: var(--wr-status-error);
+  --color-error-on: var(--wr-status-error-on);
+  --color-error-soft: var(--wr-status-error-subtle);
+  --color-hover: var(--wr-state-hover);
+  --color-selected: var(--wr-state-selected);
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html,
@@ -31,4 +125,9 @@ body {
   font-size: 13px;
   line-height: 1.45;
   margin: 0;
+}
+
+h1,
+h2 {
+  letter-spacing: -0.01em;
 }

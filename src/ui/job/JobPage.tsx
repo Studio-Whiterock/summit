@@ -14,7 +14,7 @@ function Empty({ title, children, onSettings }: { title: string; children?: Reac
       }
     >
       <div className="flex flex-col gap-2 px-1 pt-6">
-        <h1 className="font-serif text-[20px] leading-tight font-semibold">{title}</h1>
+        <h1 className="text-[20px] leading-tight font-semibold">{title}</h1>
         {children}
       </div>
     </Panel>

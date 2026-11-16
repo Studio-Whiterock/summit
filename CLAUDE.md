@@ -42,4 +42,4 @@ Copy `.env.example` to `.env` to set the Lemon Squeezy ids, the Google OAuth cli
 - PDF and pdf.js tests run in the Node environment (`// @vitest-environment node`) and load fonts with `setFontLoader` from `public/fonts`.
 - The background service worker must stay light: don't import the pipeline, pdfmake or pdf.js into `src/entrypoints/background.ts` (use `src/lib/pipeline/freeze.ts` and similar small modules).
 - Real resumes and facts ledgers never go into the repo, fixtures, issues or logs. Use `skill/example-resume.md`.
-- UI colors and fonts come from the tokens in `src/ui/theme.css`, which match the Claude-style mockups. Fonts are bundled locally.
+- UI colors and fonts come from the tokens in `src/ui/theme.css`, which follow the Whiterock Design System (Catppuccin Latte/Mocha, mauve brand, Geist + Geist Mono). Use the Tailwind names mapped there, never raw hex. Fonts are bundled locally.

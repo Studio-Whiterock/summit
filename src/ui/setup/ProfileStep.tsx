@@ -54,7 +54,7 @@ export function ProfileForm({ onSaved, submitLabel }: { onSaved: () => void; sub
         <legend className="px-1 text-[12px] font-medium">Work authorization (optional)</legend>
         <Field label="Countries you can work in" value={countries} onChange={(e) => setCountries(e.target.value)} placeholder="Germany, Netherlands" hint="summit answers a work-authorization question only when it names one of these countries, and marks the answer for you to check. Everything else is left for you." />
         <label className="flex items-center gap-2 text-[12.5px]">
-          <input type="checkbox" className="accent-clay" checked={sponsorship} onChange={(e) => setSponsorship(e.target.checked)} />I need visa sponsorship
+          <input type="checkbox" className="accent-brand" checked={sponsorship} onChange={(e) => setSponsorship(e.target.checked)} />I need visa sponsorship
         </label>
       </fieldset>
       <Button variant="primary" disabled={!ready} onClick={save}>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { config } from '../../config';
 import { sync as syncItem } from '../../lib/storage/settings';
 import { connectDrive } from '../../lib/sync/drive';
@@ -14,9 +14,19 @@ import { useStorageItem } from '../hooks';
 
 function StatusLine({ s }: { s?: TargetStatus }) {
   if (!s || s.state === 'off') return null;
-  if (s.state === 'ok') return <span className="text-[11.5px] text-ok">{s.lastSyncAt ? `Synced ${longDate(s.lastSyncAt)}` : 'Connected'}</span>;
-  if (s.state === 'needs_reconnect') return <span className="text-[11.5px] text-warn">Needs reconnecting</span>;
-  return <span className="text-[11.5px] text-clay">Last sync failed: {s.lastError}</span>;
+  if (s.state === 'ok') return <Status dot="bg-ok">{s.lastSyncAt ? `Synced ${longDate(s.lastSyncAt)}` : 'Connected'}</Status>;
+  if (s.state === 'needs_reconnect') return <Status dot="bg-warn">Needs reconnecting</Status>;
+  return <Status dot="bg-error">Last sync failed: {s.lastError}</Status>;
+}
+
+/** Whiterock status pattern: the colour lives in the dot, the words stay readable ink. */
+function Status({ dot, children }: { dot: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[11.5px] text-ink">
+      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} />
+      <span>{children}</span>
+    </span>
+  );
 }
 
 function Row({ title, children, status }: { title: string; children: React.ReactNode; status?: TargetStatus }) {
@@ -109,7 +119,7 @@ export function SyncSettings() {
             <ol className="list-decimal pl-4 text-[12px] text-muted">
               <li>
                 Create an internal integration at{' '}
-                <a className="text-clay" href="https://www.notion.so/profile/integrations" target="_blank" rel="noreferrer">
+                <a className="text-brand-on-subtle" href="https://www.notion.so/profile/integrations" target="_blank" rel="noreferrer">
                   notion.so/profile/integrations
                 </a>{' '}
                 and copy its token.
