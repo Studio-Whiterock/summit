@@ -1,5 +1,3 @@
-import type { ProviderId } from '../types';
-
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
@@ -25,7 +23,6 @@ export interface CallOptions {
 }
 
 export interface Provider {
-  id: ProviderId;
   complete(req: CompletionRequest, o: CallOptions): Promise<CompletionResult>;
   /** Also how a key is tested: a bad key rejects with AiError('invalid_key'). */
   listModels(apiKey: string): Promise<string[]>;

@@ -17,7 +17,8 @@ export type FieldKey =
 /** filled = summit filled it; check = filled but the user should look; you = left for the user. */
 export type FieldStatus = 'filled' | 'check' | 'you';
 
-export type FieldKind = 'text' | 'email' | 'tel' | 'url' | 'textarea' | 'select' | 'file' | 'radio' | 'checkbox' | 'custom';
+/** text covers every typed-in control (text, email, tel, url, textarea): they're all filled the same way. */
+export type FieldKind = 'text' | 'select' | 'file' | 'radio' | 'checkbox' | 'custom';
 
 export interface DetectedField {
   el: HTMLElement;

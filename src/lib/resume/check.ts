@@ -1,6 +1,12 @@
 // Reads a PDF back the way an ATS parser would and checks it against the skill's rules (spec §8.3).
-import { pdfjs } from '../pdfjs';
+// pdf.js, configured for both the extension (bundled worker) and Node tests (built-in fake worker).
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
 import { plain, type ResumeDoc } from './parse';
+
+if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerSrc) {
+  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+}
 
 export interface PdfText {
   pages: number;

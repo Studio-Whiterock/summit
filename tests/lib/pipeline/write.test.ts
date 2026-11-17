@@ -4,8 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BaseResume, Evidence, Posting, Preferences, Profile } from '../../../src/lib/types';
 
 const callStructured = vi.fn();
-const callText = vi.fn();
-vi.mock('../../../src/lib/ai/structured', () => ({ callStructured, callText }));
+vi.mock('../../../src/lib/ai/structured', () => ({ callStructured }));
 
 const { setFontLoader } = await import('../../../src/lib/resume/fonts');
 const { bootstrapBaseResume, extractFactsFromRequest, writeVariant, MAX_TRIM_ROUNDS } = await import('../../../src/lib/pipeline/write');
@@ -13,7 +12,6 @@ const { bootstrapBaseResume, extractFactsFromRequest, writeVariant, MAX_TRIM_ROU
 beforeAll(() => setFontLoader(async (f) => new Uint8Array(readFileSync(`public/fonts/${f}`))));
 beforeEach(() => {
   callStructured.mockReset();
-  callText.mockReset();
 });
 
 const usage = { inputTokens: 1, outputTokens: 1 };

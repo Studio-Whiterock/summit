@@ -1,3 +1,4 @@
+import { liveQuery } from 'dexie';
 import { useCallback, useEffect, useState } from 'react';
 import type { WxtStorageItem } from 'wxt/utils/storage';
 
@@ -18,6 +19,17 @@ export function useStorageItem<T>(item: WxtStorageItem<T, Record<string, unknown
     await item.setValue(v);
   }, [item]);
   return [value, set];
+}
+
+/** A Dexie query as React state, re-run whenever the data it read changes (and when deps change). */
+export function useLive<T>(query: () => Promise<T>, initial: T, deps: unknown[] = []): T {
+  const [v, setV] = useState<T>(initial);
+  useEffect(() => {
+    const sub = liveQuery(query).subscribe({ next: setV });
+    return () => sub.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return v;
 }
 
 /** Saves a blob as a download, through a temporary object URL. */

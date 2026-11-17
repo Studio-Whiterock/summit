@@ -3,15 +3,11 @@ import { Readability } from '@mozilla/readability';
 import type { SiteId } from '../types';
 
 export interface ReadResult {
-  title?: string;
-  company?: string;
-  location?: string;
+  /** Title, company and location lines, then the posting body; at most MAX_TEXT characters. */
   text: string;
-  status: 'ok' | 'too_short' | 'truncated';
 }
 
-export const MIN_TEXT = 400;
-export const MAX_TEXT = 60_000;
+const MAX_TEXT = 60_000;
 
 const BLOCK = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR', 'UL', 'OL', 'DL', 'DT', 'DD', 'HEADER', 'FOOTER', 'MAIN', 'BLOCKQUOTE', 'PRE', 'TABLE']);
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'TEMPLATE', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'NAV']);
@@ -129,19 +125,5 @@ export function readPosting(doc: Document, site: SiteId): ReadResult {
   let parts = READERS[site](doc);
   if (!parts.body && site !== 'generic') parts = { ...generic(doc), ...Object.fromEntries(Object.entries(parts).filter(([, v]) => v)) };
   const body = parts.body ? blockText(parts.body) : '';
-  let full = [parts.title, parts.company, parts.location, body].filter(Boolean).join('\n');
-  let status: ReadResult['status'] = 'ok';
-  if (full.length > MAX_TEXT) {
-    full = full.slice(0, MAX_TEXT);
-    status = 'truncated';
-  } else if (body.length < MIN_TEXT) {
-    status = 'too_short';
-  }
-  return {
-    ...(parts.title ? { title: parts.title } : {}),
-    ...(parts.company ? { company: parts.company } : {}),
-    ...(parts.location ? { location: parts.location } : {}),
-    text: full,
-    status,
-  };
+  return { text: [parts.title, parts.company, parts.location, body].filter(Boolean).join('\n').slice(0, MAX_TEXT) };
 }

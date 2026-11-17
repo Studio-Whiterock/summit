@@ -30,7 +30,6 @@ const listModels = async (apiKey: string) => {
 };
 
 export const gemini: Provider = {
-  id: 'gemini',
   listModels,
   async complete(req, o) {
     const body = (await requestJson(

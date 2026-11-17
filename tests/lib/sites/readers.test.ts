@@ -16,12 +16,10 @@ describe('readPosting on captured pages', () => {
     ['linkedin-posting', 'linkedin', 'Senior Backend Engineer', 'Nebius', 'Berlin, Germany', 'Nebius is leading a new era in cloud infrastructure'],
     ['generic-posting', 'generic', 'FDE (Forward Deployment Engineer)', 'REVER', '', 'An FDE is an engineer who works where the product meets the customer.'],
   ])('%s', (fixture, site, title, company, location, phrase) => {
-    const r = readPosting(load(fixture), site);
-    expect(r.status).toBe('ok');
-    expect(r.title).toBe(title);
-    expect(r.company).toBe(company);
-    if (location) expect(r.location).toContain(location);
-    expect(r.text).toContain(phrase);
+    const lines = readPosting(load(fixture), site).text.split('\n');
+    expect(lines.slice(0, 2)).toEqual([title, company]);
+    if (location) expect(lines[2]).toContain(location);
+    expect(lines.join('\n')).toContain(phrase);
   });
 
   it('keeps list items and paragraphs on their own lines', () => {
@@ -33,14 +31,8 @@ describe('readPosting on captured pages', () => {
 describe('readPosting limits', () => {
   const page = (body: string) => new DOMParser().parseFromString(`<html><head><title>Job</title></head><body><main>${body}</main></body></html>`, 'text/html');
 
-  it('reports pages with almost no text as too short', () => {
-    const r = readPosting(page(`<p>${'a'.repeat(200)}</p>`), 'generic');
-    expect(r.status).toBe('too_short');
-  });
-
   it('cuts very long pages at 60,000 characters', () => {
     const r = readPosting(page(`<p>${'word '.repeat(20_000)}</p>`), 'generic');
-    expect(r.status).toBe('truncated');
     expect(r.text.length).toBe(60_000);
   });
 });

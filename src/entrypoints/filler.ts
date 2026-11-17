@@ -1,7 +1,8 @@
 // Injected on demand into the job page's frames. Exposes fill helpers for the side panel to call via scripting.executeScript.
 // It receives the profile and the resume PDF only; it never sees API keys and never clicks or submits anything.
 import { clearMarks, focusField } from '../lib/fill/dom';
-import { fillForm, findFields, replaceResume, watchWorkdaySteps } from '../lib/fill/run';
+import { watchWorkdaySteps } from '../lib/fill/adapters/workday';
+import { fillForm, findFields, replaceResume } from '../lib/fill/run';
 import type { DetectedField } from '../lib/fill/types';
 import { detectSite } from '../lib/sites/detect';
 import type { Profile } from '../lib/types';
@@ -26,13 +27,7 @@ export default defineUnlistedScript(() => {
   let stopWatching: (() => void) | null = null;
 
   g.__summitFiller = {
-    count: () => {
-      try {
-        return findFields(document, site()).length;
-      } catch {
-        return 0;
-      }
-    },
+    count: () => findFields(document, site()).length,
     fill: (profile: Profile, bytes: number[], name: string) =>
       attempt(() => {
         const reports = fillForm(document, site(), profile, pdfFile(bytes, name));

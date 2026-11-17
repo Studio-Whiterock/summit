@@ -88,36 +88,11 @@ export function labelToKey(
 }
 
 export function valueFor(key: FieldKey, p: Profile): string | null {
-  switch (key) {
-    case 'firstName':
-      return p.firstName || null;
-    case 'lastName':
-      return p.lastName || null;
-    case 'fullName':
-      return `${p.firstName} ${p.lastName}`.trim() || null;
-    case 'email':
-      return p.email || null;
-    case 'phone':
-      return p.phone || null;
-    case 'location':
-      return [p.city, p.country].filter(Boolean).join(', ') || null;
-    case 'city':
-      return p.city || null;
-    case 'country':
-      return p.country || null;
-    case 'linkedin':
-      return p.linkedin || null;
-    case 'github':
-      return p.github || null;
-    case 'portfolio':
-      return p.portfolio || null;
-    case 'workAuth':
-    case 'sponsorship':
-      // Depends on which country the question asks about: see authAnswer.
-      return null;
-    case 'resume':
-      return null;
-  }
+  if (key === 'fullName') return `${p.firstName} ${p.lastName}`.trim() || null;
+  if (key === 'location') return [p.city, p.country].filter(Boolean).join(', ') || null;
+  // Work authorization depends on which country the question asks about: see authAnswer.
+  if (key === 'workAuth' || key === 'sponsorship' || key === 'resume') return null;
+  return p[key] || null;
 }
 
 const ALIASES: Record<string, string[]> = {

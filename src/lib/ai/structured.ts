@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { providers } from '../storage/settings';
 import { AiError } from './errors';
-import { DEFAULT_MODELS, getProvider } from './registry';
+import { DEFAULT_MODELS, PROVIDERS } from './registry';
 import { DEFAULT_MAX_TOKENS, type CallOptions, type CompletionRequest, type CompletionResult, type Provider } from './types';
 
 type Usage = CompletionResult['usage'];
@@ -28,7 +28,7 @@ async function resolve() {
   const id = s.active;
   const apiKey = id ? s.keys[id] : undefined;
   if (!id || !apiKey) throw new AiError('invalid_key', "Add an AI provider key in summit's settings first.");
-  return { provider: getProvider(id), apiKey, model: s.models[id] || DEFAULT_MODELS[id] };
+  return { provider: PROVIDERS[id], apiKey, model: s.models[id] || DEFAULT_MODELS[id] };
 }
 
 const add = (a: Usage, b: Usage): Usage => ({ inputTokens: a.inputTokens + b.inputTokens, outputTokens: a.outputTokens + b.outputTokens });
@@ -41,11 +41,6 @@ async function completeWithRoom(provider: Provider, req: CompletionRequest, o: C
     if (!(e as { truncated?: boolean }).truncated) throw e;
     return provider.complete({ ...req, maxTokens: (req.maxTokens ?? DEFAULT_MAX_TOKENS) * 2 }, o);
   }
-}
-
-export async function callText(req: Omit<CompletionRequest, 'schema'>, signal?: AbortSignal): Promise<CompletionResult> {
-  const { provider, apiKey, model } = await resolve();
-  return completeWithRoom(provider, req, { apiKey, model, signal });
 }
 
 export async function callStructured<T>(

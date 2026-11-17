@@ -4,7 +4,6 @@ import type {
   LicenseState,
   Preferences,
   Profile,
-  ProviderId,
   ProviderSettings,
   SetupState,
   SyncSettings,
@@ -29,8 +28,3 @@ export const sync = storage.defineItem<SyncSettings>('local:sync', {
 export const setup = storage.defineItem<SetupState>('local:setup', {
   fallback: { completed: false, step: 'license' },
 });
-
-export async function setProviderKey(id: ProviderId, key: string): Promise<void> {
-  const current = await providers.getValue();
-  await providers.setValue({ ...current, keys: { ...current.keys, [id]: key.trim() } });
-}

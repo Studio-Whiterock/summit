@@ -1,5 +1,4 @@
-import { liveQuery } from 'dexie';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { deleteBaseResume } from '../../lib/memory/baseResumes';
 import { addFact, deleteFact, updateFact } from '../../lib/memory/facts';
 import { db } from '../../lib/storage/db';
@@ -7,18 +6,9 @@ import type { BaseResume, FactEntry, FactKind } from '../../lib/types';
 import { Button } from '../components/Button';
 import { Field, Select } from '../components/Field';
 import { languageName, longDate } from '../format';
+import { useLive } from '../hooks';
 import { BaseResumeEditor } from '../setup/BaseResumeEditor';
 import { BaseResumeImport } from '../setup/ResumeStep';
-
-function useLive<T>(query: () => Promise<T>, initial: T): T {
-  const [v, setV] = useState<T>(initial);
-  useEffect(() => {
-    const sub = liveQuery(query).subscribe({ next: setV });
-    return () => sub.unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return v;
-}
 
 const GROUPS: { kind: FactKind; title: string; hint: string }[] = [
   { kind: 'correction', title: 'Corrections', hint: 'Where your base resume is wrong or out of date. These win over the resume.' },

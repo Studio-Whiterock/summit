@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BaseResume, Evidence, GapQuestion, Posting } from '../../../src/lib/types';
 
 const callStructured = vi.fn();
-vi.mock('../../../src/lib/ai/structured', () => ({ callStructured, callText: vi.fn() }));
+vi.mock('../../../src/lib/ai/structured', () => ({ callStructured }));
 
 const { buildSystemPrompt } = await import('../../../src/lib/pipeline/prompts');
 const { answerToFact, extractPosting, generateQuestions, mapEvidence, MAX_PAGE_CHARS } = await import('../../../src/lib/pipeline/steps');

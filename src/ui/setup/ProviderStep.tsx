@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { estimateCost, TYPICAL_APPLICATION_USAGE } from '../../lib/ai/cost';
-import { DEFAULT_MODELS, getProvider, PROVIDER_NAMES } from '../../lib/ai/registry';
+import { DEFAULT_MODELS, PROVIDER_NAMES, PROVIDERS } from '../../lib/ai/registry';
 import { providers as providersItem } from '../../lib/storage/settings';
 import type { ProviderId } from '../../lib/types';
 import { Banner } from '../components/Banner';
@@ -8,10 +8,16 @@ import { Button } from '../components/Button';
 import { Field, Select } from '../components/Field';
 import { money } from '../format';
 import { useStorageItem } from '../hooks';
-import { KEY_HELP } from './providerCopy';
 import { StepFrame } from './StepFrame';
 
 const IDS: ProviderId[] = ['openai', 'anthropic', 'gemini', 'xai'];
+
+const KEY_HELP: Record<ProviderId, { text: string; url: string }> = {
+  openai: { text: 'Sign in at platform.openai.com, open API keys, and create a new secret key. Add a few dollars of credit under Billing.', url: 'https://platform.openai.com/api-keys' },
+  anthropic: { text: 'Sign in to the Claude Console, open API keys, and create a key. Add credit under Billing.', url: 'https://console.anthropic.com/settings/keys' },
+  gemini: { text: 'Open Google AI Studio, choose "Get API key", and create a key for a project with billing turned on.', url: 'https://aistudio.google.com/apikey' },
+  xai: { text: 'Sign in to the xAI Console, open API Keys, and create a key. Add credit under Billing.', url: 'https://console.x.ai' },
+};
 
 export function keyErrorMessage(e: unknown, id: ProviderId): string {
   const kind = (e as { kind?: string }).kind;
@@ -47,7 +53,7 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
     const trimmed = key.trim();
     setState('testing');
     try {
-      const list = await getProvider(id).listModels(trimmed);
+      const list = await PROVIDERS[id].listModels(trimmed);
       await setSettings({ ...settings, active: id, keys: { ...settings.keys, [id]: trimmed } });
       setState('ok');
       setKey('');

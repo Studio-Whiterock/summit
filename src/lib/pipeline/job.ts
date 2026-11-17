@@ -5,13 +5,12 @@ import { pickBaseResume } from '../memory/baseResumes';
 import { addFact, knownTopics, ledgerMd } from '../memory/facts';
 import { slugify, variantFileBase } from '../resume/naming';
 import { jobKeyFor } from '../sites/detect';
-import { MIN_TEXT, type ReadResult } from '../sites/readers';
+import type { ReadResult } from '../sites/readers';
 import { db } from '../storage/db';
 import { preferences, profile as profileItem } from '../storage/settings';
 import { requestSync } from '../sync/queue';
-import type { Application, FactEntry, GapQuestion, JobContext, JobStep, SiteId, Variant } from '../types';
+import type { Application, FactEntry, JobContext, JobStep, SiteId, Variant } from '../types';
 import { answerToFact, extractPosting, generateQuestions, mapEvidence } from './steps';
-export { freezeJob } from './freeze';
 import { extractFactsFromRequest, writeVariant } from './write';
 
 export class JobError extends Error {
@@ -25,6 +24,7 @@ export class JobError extends Error {
 }
 
 const now = () => new Date().toISOString();
+const MIN_TEXT = 400;
 const MIN_PASTED = 30;
 
 async function load(jobKey: string): Promise<JobContext> {
@@ -87,10 +87,6 @@ export async function advance(jobKey: string): Promise<JobContext> {
   }
 }
 
-export function openQuestions(ctx: JobContext): GapQuestion[] {
-  return (ctx.questions ?? []).filter((q) => !ctx.answered.includes(q.id));
-}
-
 export async function answerQuestion(
   jobKey: string,
   questionId: string,
@@ -140,7 +136,7 @@ export async function write(jobKey: string, request?: string): Promise<{ variant
   let variant: Variant;
   // A sent resume is frozen: changes after that start a new variant.
   if (existing && existing.status !== 'sent') {
-    variant = { ...existing, markdown: result.markdown, pdf: result.pdf, version: existing.version + 1, updatedAt: now() };
+    variant = { ...existing, markdown: result.markdown, pdf: result.pdf, updatedAt: now() };
   } else {
     const taken = new Set((await db.variants.toArray()).map((v) => v.fileBase));
     const slug = prefs.slug || slugify(`${person.firstName} ${person.lastName}`);
@@ -151,7 +147,6 @@ export async function write(jobKey: string, request?: string): Promise<{ variant
       language: picked.resume.language,
       markdown: result.markdown,
       pdf: result.pdf,
-      version: 1,
       status: 'draft',
       fileBase: variantFileBase(slug, ctx.posting.company, taken),
       createdAt: now(),
@@ -173,7 +168,6 @@ export async function write(jobKey: string, request?: string): Promise<{ variant
       overTarget: result.check.overTarget,
       problems: result.check.problems,
       atsText: result.check.text,
-      fallbackLanguage: picked.fallback,
     },
   });
   return { variant, savedFacts };

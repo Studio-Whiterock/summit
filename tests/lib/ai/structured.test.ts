@@ -4,11 +4,11 @@ import type { CompletionRequest } from '../../../src/lib/ai/types';
 
 const complete = vi.fn();
 vi.mock('../../../src/lib/ai/registry', () => ({
-  getProvider: () => ({ id: 'anthropic', complete, listModels: vi.fn() }),
+  PROVIDERS: { anthropic: { complete, listModels: vi.fn() } },
   DEFAULT_MODELS: { openai: 'o', anthropic: 'claude-sonnet-5-5', gemini: 'g', xai: 'x' },
 }));
 
-const { callStructured, callText, strictJsonSchema } = await import('../../../src/lib/ai/structured');
+const { callStructured, strictJsonSchema } = await import('../../../src/lib/ai/structured');
 const { estimateCost, TYPICAL_APPLICATION_USAGE } = await import('../../../src/lib/ai/cost');
 const { providers } = await import('../../../src/lib/storage/settings');
 
@@ -71,14 +71,6 @@ describe('callStructured', () => {
     expect((complete.mock.calls[1]![0] as CompletionRequest).maxTokens).toBe(2000);
   });
 
-  it('retries a cut-off plain-text answer too, but only once', async () => {
-    const { AiError } = await import('../../../src/lib/ai/errors');
-    complete.mockRejectedValue(new AiError('bad_response', 'cut off', { truncated: true }));
-    await expect(callText(req)).rejects.toMatchObject({ kind: 'bad_response' });
-    expect(complete).toHaveBeenCalledTimes(2);
-    expect((complete.mock.calls[1]![0] as CompletionRequest).maxTokens).toBe(32000);
-  });
-
   it('asks for a key when no provider is set up', async () => {
     await providers.setValue({ active: null, keys: {}, models: {} });
     await expect(callStructured(Answer, 'answer', req)).rejects.toMatchObject({ kind: 'invalid_key' });
@@ -87,8 +79,8 @@ describe('callStructured', () => {
 
   it('uses the model the user picked', async () => {
     await providers.setValue({ active: 'anthropic', keys: { anthropic: 'k' }, models: { anthropic: 'claude-opus-5-5' } });
-    complete.mockResolvedValue({ text: 'hello', usage });
-    expect((await callText(req)).text).toBe('hello');
+    complete.mockResolvedValue({ text: JSON.stringify({ title: 'hello', tags: [] }), usage });
+    expect((await callStructured(Answer, 'answer', req)).data.title).toBe('hello');
     expect(complete.mock.calls[0]![1]).toMatchObject({ model: 'claude-opus-5-5' });
   });
 });

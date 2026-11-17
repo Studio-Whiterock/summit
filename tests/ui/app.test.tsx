@@ -78,7 +78,7 @@ describe('Base resume editing', () => {
 
 describe('History', () => {
   it('lists each application with its posting and resume downloads', async () => {
-    await db.variants.put({ id: 'v1', jobKey: 'k', applicationId: 'a1', language: 'en', markdown: '# Jane', pdf: new Uint8Array([37, 80]), version: 1, status: 'sent', fileBase: 'jane-doe-resume-acme', createdAt: '', updatedAt: '' });
+    await db.variants.put({ id: 'v1', jobKey: 'k', applicationId: 'a1', language: 'en', markdown: '# Jane', pdf: new Uint8Array([37, 80]), status: 'sent', fileBase: 'jane-doe-resume-acme', createdAt: '', updatedAt: '' });
     await db.applications.bulkPut([
       { id: 'a1', company: 'Acme', role: 'Backend Engineer', preparedAt: '2026-10-20', postingUrl: 'https://jobs.lever.co/acme/1', site: 'lever', variantId: 'v1' },
       { id: 'a2', company: 'Globex', role: 'Platform Engineer', preparedAt: '2026-10-22', postingUrl: 'https://jobs.ashbyhq.com/globex/2', site: 'ashby', variantId: 'missing' },
@@ -89,8 +89,11 @@ describe('History', () => {
     expect(within(rows[1]!).getByText('Globex')).toBeInTheDocument();
     const acme = rows.find((r) => within(r).queryByText('Acme'))!;
     expect(within(acme).getByRole('link', { name: 'Backend Engineer' })).toHaveAttribute('href', 'https://jobs.lever.co/acme/1');
-    expect(within(acme).getByRole('link', { name: 'PDF' })).toHaveAttribute('download', 'jane-doe-resume-acme.pdf');
-    expect(within(acme).getByRole('link', { name: 'Markdown' })).toHaveAttribute('download', 'jane-doe-resume-acme.md');
+    const saved = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await userEvent.click(within(acme).getByRole('button', { name: 'PDF' }));
+    await userEvent.click(within(acme).getByRole('button', { name: 'Markdown' }));
+    expect(saved.mock.contexts.map((a) => (a as HTMLAnchorElement).download)).toEqual(['jane-doe-resume-acme.pdf', 'jane-doe-resume-acme.md']);
+    saved.mockRestore();
   });
 
   it('deletes a record for a job you abandoned', async () => {

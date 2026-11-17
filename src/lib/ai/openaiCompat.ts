@@ -1,5 +1,4 @@
 // OpenAI and xAI share the Responses API (POST /v1/responses with text.format json_schema).
-import type { ProviderId } from '../types';
 import { AiError, requestJson, type Classifier } from './errors';
 import { DEFAULT_MAX_TOKENS, type Provider } from './types';
 
@@ -19,7 +18,7 @@ interface ResponsesBody {
   usage?: { input_tokens?: number; output_tokens?: number };
 }
 
-export function openaiCompatible(id: Extract<ProviderId, 'openai' | 'xai'>, base: string): Provider {
+export function openaiCompatible(base: string): Provider {
   const auth = (apiKey: string) => ({ Authorization: `Bearer ${apiKey}` });
 
   const listModels = async (apiKey: string) => {
@@ -30,7 +29,6 @@ export function openaiCompatible(id: Extract<ProviderId, 'openai' | 'xai'>, base
   };
 
   return {
-    id,
     listModels,
     async complete(req, o) {
       const body = (await requestJson(

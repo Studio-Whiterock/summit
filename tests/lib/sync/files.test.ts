@@ -12,7 +12,6 @@ const variant = (id: string, status: Variant['status'], fileBase: string): Varia
   language: 'en',
   markdown: `# ${fileBase}`,
   pdf: new Uint8Array([37, 80, 68, 70]),
-  version: 1,
   status,
   fileBase,
   createdAt: '',

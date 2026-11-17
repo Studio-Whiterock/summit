@@ -18,12 +18,13 @@ const { preferences, profile } = await import('../../../src/lib/storage/settings
 const { AiError } = await import('../../../src/lib/ai/errors');
 const { putBaseResume } = await import('../../../src/lib/memory/baseResumes');
 const { listFacts } = await import('../../../src/lib/memory/facts');
+const { freezeJob } = await import('../../../src/lib/pipeline/freeze');
 
 const loadJob = () => import('../../../src/lib/pipeline/job');
 
 const URL_ = 'https://job-boards.greenhouse.io/acme/jobs/123';
 const KEY = 'greenhouse:123';
-const read = { title: 'Backend', company: 'Acme', text: 'x'.repeat(800), status: 'ok' as const };
+const read = { text: 'x'.repeat(800) };
 const posting: Posting = { title: 'Backend Engineer', company: 'Acme', location: 'Berlin', language: 'de', requirements: [{ id: 'r1', tier: 'P1', text: 'Rust', keywords: ['Rust'] }] };
 const evidence: Evidence[] = [{ requirementId: 'r1', status: 'gap', evidence: '', source: 'none' }];
 const questions: GapQuestion[] = [
@@ -95,7 +96,7 @@ describe('job pipeline persistence', () => {
 
   it('refuses to analyze a page with too little text and asks for a paste instead', async () => {
     const job = await loadJob();
-    await job.openJob({ url: URL_, site: 'greenhouse', read: { text: 'Sign in to see this job', status: 'too_short' } });
+    await job.openJob({ url: URL_, site: 'greenhouse', read: { text: 'Sign in to see this job' } });
     const ctx = await job.advance(KEY);
     expect(ctx.error?.kind).toBe('too_short');
     expect(steps.extractPosting).not.toHaveBeenCalled();
@@ -105,7 +106,7 @@ describe('job pipeline persistence', () => {
 
   it('accepts a short pasted posting that would be too short as page text', async () => {
     const job = await loadJob();
-    await job.openJob({ url: URL_, site: 'greenhouse', read: { text: '', status: 'too_short' } });
+    await job.openJob({ url: URL_, site: 'greenhouse', read: { text: '' } });
     await job.pastePosting(KEY, 'Backend Engineer at Acme. Requirements: Go.');
     expect((await job.advance(KEY)).step).toBe('extracted');
   });
@@ -132,7 +133,7 @@ describe('job pipeline persistence', () => {
 
   it('uses a re-read that found the posting after a too-short first read', async () => {
     const job = await loadJob();
-    await job.openJob({ url: URL_, site: 'greenhouse', read: { text: 'Loading…', status: 'too_short' } });
+    await job.openJob({ url: URL_, site: 'greenhouse', read: { text: 'Loading…' } });
     await job.advance(KEY);
     const reread = await job.openJob({ url: URL_, site: 'greenhouse', read });
     expect(reread.error).toBeUndefined();
@@ -147,9 +148,7 @@ describe('questions', () => {
     const { saved } = await job.answerQuestion(KEY, 'q1', { optionIndex: 0 });
     expect(saved).toMatchObject({ kind: 'confirmed', text: 'Rust in side projects', topic: 'Rust', origin: 'question' });
 
-    vi.resetModules();
-    const reloaded = await loadJob();
-    expect(reloaded.openQuestions((await db.jobs.get(KEY))!).map((q) => q.id)).toEqual(['q2']);
+    expect((await db.jobs.get(KEY))!.answered).toEqual(['q1']);
   });
 
   it('turns free-text answers into facts through the model', async () => {
@@ -167,7 +166,7 @@ describe('questions', () => {
     await job.answerQuestion(KEY, 'q1', 'skip');
     await job.skipQuestions(KEY);
     expect(await listFacts()).toEqual([]);
-    expect(job.openQuestions((await db.jobs.get(KEY))!)).toEqual([]);
+    expect((await db.jobs.get(KEY))!.answered).toEqual(['q1', 'q2']);
   });
 });
 
@@ -180,7 +179,6 @@ describe('writing, approving and freezing', () => {
     writer.writeVariant.mockResolvedValue(writeResult('# Jane Doe v2'));
     const v2 = await job.write(KEY, "I didn't lead that team");
     expect(v2.variant.id).toBe(v1.variant.id);
-    expect(v2.variant.version).toBe(2);
     expect(v2.variant.markdown).toBe('# Jane Doe v2');
     expect(v2.savedFacts.map((f) => f.origin)).toEqual(['revision']);
     const lastInput = writer.writeVariant.mock.calls[1]![0];
@@ -197,7 +195,7 @@ describe('writing, approving and freezing', () => {
     expect(variant.language).toBe('en');
     const ctx = (await db.jobs.get(KEY))!;
     expect(ctx.step).toBe('written');
-    expect(ctx.review).toMatchObject({ flagged: ['inferred thing'], changes: ['Led with Rust'], pages: 1, pageTarget: 1, overTarget: false, fallbackLanguage: true });
+    expect(ctx.review).toMatchObject({ flagged: ['inferred thing'], changes: ['Led with Rust'], pages: 1, pageTarget: 1, overTarget: false });
   });
 
   it('creates one application on approval and updates it after a later revision', async () => {
@@ -219,7 +217,7 @@ describe('writing, approving and freezing', () => {
     const job = await loadJob();
     await job.write(KEY);
     await job.approve(KEY);
-    await job.freezeJob(KEY);
+    await freezeJob(KEY);
     const ctx = (await db.jobs.get(KEY))!;
     expect((await db.variants.get(ctx.variantId!))!.status).toBe('sent');
   });
@@ -229,7 +227,7 @@ describe('writing, approving and freezing', () => {
     const job = await loadJob();
     const first = await job.write(KEY);
     await job.approve(KEY);
-    await job.freezeJob(KEY);
+    await freezeJob(KEY);
     writer.writeVariant.mockResolvedValue(writeResult('# Jane Doe later'));
     const later = await job.write(KEY, 'one more change');
     expect(later.variant.id).not.toBe(first.variant.id);
@@ -246,8 +244,8 @@ describe('writing, approving and freezing', () => {
     await job.write(KEY);
     await job.approve(KEY);
     await db.variants.bulkPut([
-      { id: 'other', jobKey: 'lever:x', applicationId: null, language: 'en', markdown: '', pdf: null, version: 1, status: 'approved', fileBase: 'a', createdAt: '', updatedAt: '' },
-      { id: 'sent', jobKey: 'lever:y', applicationId: null, language: 'en', markdown: '', pdf: null, version: 1, status: 'sent', fileBase: 'b', createdAt: '', updatedAt: '' },
+      { id: 'other', jobKey: 'lever:x', applicationId: null, language: 'en', markdown: '', pdf: null, status: 'approved', fileBase: 'a', createdAt: '', updatedAt: '' },
+      { id: 'sent', jobKey: 'lever:y', applicationId: null, language: 'en', markdown: '', pdf: null, status: 'sent', fileBase: 'b', createdAt: '', updatedAt: '' },
     ]);
     expect(await job.propagateCorrection(KEY)).toEqual(['other']);
   });

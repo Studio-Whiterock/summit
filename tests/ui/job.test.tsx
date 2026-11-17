@@ -26,14 +26,14 @@ const questions = [
   { id: 'q2', topic: 'Kafka', requirementId: 'r3', kind: 'gap' as const, text: 'Have you run Kafka in production?', options: [{ label: 'Yes', fact: null }] },
 ];
 const base: JobContext = { jobKey: 'greenhouse:1', url: 'https://job-boards.greenhouse.io/n/jobs/1', site: 'greenhouse', pageText: 'x', posting, evidence, questions, answered: [], step: 'questions', updatedAt: '' };
-const variant: Variant = { id: 'v1', jobKey: 'greenhouse:1', applicationId: null, language: 'en', markdown: '# Jane', pdf: new Uint8Array([37]), version: 1, status: 'draft', fileBase: 'jane-doe-resume-northwind', createdAt: '', updatedAt: '' };
-const review = { flagged: [], changes: ['Led with Go'], pages: 1, pageTarget: 1 as const, overTarget: false, problems: [], atsText: 'Jane Doe', fallbackLanguage: false };
+const variant: Variant = { id: 'v1', jobKey: 'greenhouse:1', applicationId: null, language: 'en', markdown: '# Jane', pdf: new Uint8Array([37]), status: 'draft', fileBase: 'jane-doe-resume-northwind', createdAt: '', updatedAt: '' };
+const review = { flagged: [], changes: ['Led with Go'], pages: 1, pageTarget: 1 as const, overTarget: false, problems: [], atsText: 'Jane Doe' };
 
 function actions(): JobActions {
   return {
     advance: vi.fn(), paste: vi.fn(), answer: vi.fn(), skipQuestions: vi.fn(), write: vi.fn(), approve: vi.fn(),
     fillAgain: vi.fn(), focus: vi.fn(), download: vi.fn(), copyText: vi.fn(), updateOthers: vi.fn(), dismissOthers: vi.fn(),
-    buy: vi.fn(), recheck: vi.fn(), closeJob: vi.fn(), analyze: vi.fn(),
+    buy: vi.fn(), recheck: vi.fn(), closeJob: vi.fn(), analyze: vi.fn(), openSettings: vi.fn(),
   };
 }
 

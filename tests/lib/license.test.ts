@@ -5,7 +5,8 @@ vi.mock('../../src/config', () => ({
   config: { lsStoreId: 77, lsPaidProductId: 100, lsTrialProductId: 200, buyUrl: '', trialUrl: '', googleClientId: '' },
 }));
 
-const { activate, deactivate, gate, LicenseError, revalidateIfDue, validate } = await import('../../src/lib/license/lemon');
+const { activate, deactivate, LicenseError, revalidateIfDue, validate } = await import('../../src/lib/license/lemon');
+const { gate } = await import('../../src/lib/license/gate');
 const { license } = await import('../../src/lib/storage/settings');
 const { config } = await import('../../src/config');
 

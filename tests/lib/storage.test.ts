@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { db } from '../../src/lib/storage/db';
-import { preferences, providers, setProviderKey, setup } from '../../src/lib/storage/settings';
+import { preferences, providers, setup } from '../../src/lib/storage/settings';
 import type { Variant } from '../../src/lib/types';
 
 describe('settings', () => {
@@ -16,11 +16,6 @@ describe('settings', () => {
   it('starts setup at the license step', async () => {
     expect(await setup.getValue()).toEqual({ completed: false, step: 'license' });
   });
-
-  it('trims pasted API keys', async () => {
-    await setProviderKey('openai', '  sk-proj-abc \n');
-    expect((await providers.getValue()).keys.openai).toBe('sk-proj-abc');
-  });
 });
 
 describe('database', () => {
@@ -31,7 +26,6 @@ describe('database', () => {
     language: 'en',
     markdown: '# Jane Doe',
     pdf: new Uint8Array([37, 80, 68, 70]),
-    version: 1,
     status: 'draft',
     fileBase: 'jane-doe-resume-acme',
     createdAt: '2026-10-23T10:00:00.000Z',

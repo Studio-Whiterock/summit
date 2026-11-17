@@ -16,7 +16,7 @@ import { ResumeReview } from './ResumeReview';
 export interface JobActions {
   advance(): void;
   /** Start analyzing a posting the panel only followed to (it isn't analyzed automatically). */
-  analyze?(): void;
+  analyze(): void;
   paste(text: string): void;
   answer(questionId: string, answer: Answer): void;
   skipQuestions(): void;
@@ -32,7 +32,7 @@ export interface JobActions {
   buy?(): void;
   recheck(): void;
   closeJob(): void;
-  openSettings?(): void;
+  openSettings(): void;
 }
 
 export interface JobViewProps {
@@ -86,7 +86,7 @@ function LockedBanner({ gate, actions }: { gate: Gate; actions: JobActions }) {
               Buy summit
             </Button>
           )}
-          {gate.reason === 'no_license' && actions.openSettings ? (
+          {gate.reason === 'no_license' ? (
             <Button onClick={actions.openSettings}>Open Settings</Button>
           ) : (
             <Button onClick={actions.recheck}>Re-check license</Button>
@@ -139,7 +139,7 @@ export function JobView(p: JobViewProps) {
   let footer: ReactNode = null;
   if (p.needsStart)
     footer = (
-      <Button variant="accent" className="flex-1" disabled={!gate.canTailor} onClick={() => actions.analyze?.()}>
+      <Button variant="accent" className="flex-1" disabled={!gate.canTailor} onClick={actions.analyze}>
         Analyze this posting
       </Button>
     );
@@ -187,11 +187,9 @@ export function JobView(p: JobViewProps) {
     <Panel
       header={
         <>
-          {actions.openSettings && (
-            <Button variant="link" className="text-[12px]" onClick={actions.openSettings}>
-              Settings
-            </Button>
-          )}
+          <Button variant="link" className="text-[12px]" onClick={actions.openSettings}>
+            Settings
+          </Button>
           <Button variant="link" className="text-[12px] text-muted" onClick={actions.closeJob}>
             Close job
           </Button>
