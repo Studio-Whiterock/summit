@@ -1,6 +1,6 @@
 # Manual test checklist (v1)
 
-Run against a production build (`pnpm build`, then load `.output/chrome-mv3` unpacked in `chrome://extensions`) with a real `.env`: Lemon Squeezy store and product ids, the Google OAuth client id, and the manifest key. Record pass or fail per row with the date and build.
+Run against a production build (`pnpm build`, then load `.output/chrome-mv3` unpacked in `chrome://extensions`) with a real `.env`: Polar organization and benefit ids, the Google OAuth client id, and the manifest key. Record pass or fail per row with the date and build.
 
 ## Setup
 
@@ -56,4 +56,4 @@ For each site, run the whole flow: open the posting → coverage appears → ans
 
 ## Network
 
-- [ ] In DevTools → Network for the side panel, service worker and app page, the only hosts contacted are the chosen AI provider, api.lemonsqueezy.com, and the enabled sync destinations.
+- [ ] In DevTools → Network for the side panel, service worker and app page, the only hosts contacted are the chosen AI provider, api.polar.sh, and the enabled sync destinations.

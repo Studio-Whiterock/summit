@@ -47,7 +47,7 @@ summit helps you apply for jobs: it reads the job posting you're viewing, writes
 | `scripting` | Injects summit's reader and form-filling scripts into the job page when the user asks. |
 | `alarms` | Re-checks the license weekly and retries sync for destinations that were offline. |
 | Host: `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`, `api.x.ai` | Sends tailoring requests to the AI provider the user chose, with the user's own key. |
-| Host: `api.lemonsqueezy.com` | Activates and validates the user's license key. |
+| Host: `api.polar.sh` | Activates and validates the user's license key. |
 | Host: `www.googleapis.com` | Uploads files to the user's Google Drive when Drive sync is on. |
 | Host: `api.notion.com` | Writes pages to the user's Notion workspace when Notion sync is on. |
 | Host: Greenhouse, Lever, Ashby, Workday domains | Reads postings and fills application forms on these applicant tracking systems. |

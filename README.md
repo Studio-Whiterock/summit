@@ -32,9 +32,9 @@ The stack is TypeScript, [WXT](https://wxt.dev), React, Tailwind CSS, Vitest and
 
 ```bash
 pnpm install
-cp .env.example .env    # Lemon Squeezy ids, Google OAuth client id, dev manifest key
+cp .env.example .env    # Polar ids, Google OAuth client id, dev manifest key
 pnpm dev                # hot-reloading build in .output/chrome-mv3-dev; load it once: chrome://extensions → Developer mode → Load unpacked
-                        # dev builds accept the license keys dev-lifetime / dev-trial (no Lemon Squeezy call)
+                        # dev builds accept the license keys dev-lifetime / dev-trial (no Polar call)
 pnpm test
 pnpm build              # load .output/chrome-mv3 via chrome://extensions → Load unpacked
 pnpm zip                # Chrome Web Store package (.output/summit-<version>-chrome.zip), without the manifest key

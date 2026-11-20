@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { config } from '../../config';
 import { gate as gateFor } from '../../lib/license/gate';
-import { validate } from '../../lib/license/lemon';
+import { validate } from '../../lib/license/polar';
 import { pickBaseResume } from '../../lib/memory/baseResumes';
 import {
   clearMarksInTab,

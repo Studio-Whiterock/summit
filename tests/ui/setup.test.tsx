@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const activate = vi.fn();
-vi.mock('../../src/lib/license/lemon', () => ({ activate, gate: () => ({ canTailor: true, reason: 'ok' }) }));
+vi.mock('../../src/lib/license/polar', () => ({ activate, gate: () => ({ canTailor: true, reason: 'ok' }) }));
 const listModels = vi.fn(async () => ['claude-sonnet-5-5', 'claude-opus-5-5']);
 vi.mock('../../src/lib/ai/registry', () => ({
   PROVIDERS: { openai: { listModels }, anthropic: { listModels }, gemini: { listModels }, xai: { listModels } },

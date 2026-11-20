@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { config } from '../../config';
-import { activate } from '../../lib/license/lemon';
+import { activate } from '../../lib/license/polar';
 import { license as licenseItem } from '../../lib/storage/settings';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
@@ -45,7 +45,7 @@ export function LicenseKeyForm() {
           </a>
         )}
       </div>
-      {import.meta.env.DEV && <p className="text-[11.5px] text-muted">Dev build: use dev-lifetime or dev-trial to skip Lemon Squeezy.</p>}
+      {import.meta.env.DEV && <p className="text-[11.5px] text-muted">Dev build: use dev-lifetime or dev-trial to skip Polar.</p>}
       {error && <Banner tone="error">{error}</Banner>}
     </>
   );
