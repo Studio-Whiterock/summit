@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const requestSync = vi.fn();
 vi.mock('../../src/lib/sync/queue', () => ({ requestSync, runSync: vi.fn(), syncStatus: vi.fn(async () => ({ drive: { state: 'off' }, obsidian: { state: 'off' }, notion: { state: 'off' } })) }));
 vi.mock('../../src/lib/resume/pdf', () => ({ renderResumePdf: vi.fn(async () => new Uint8Array([37])) }));
-vi.mock('../../src/config', () => ({ config: { lsStoreId: 77, lsPaidProductId: 100, lsTrialProductId: 200, buyUrl: '', trialUrl: '', googleClientId: '' } }));
+vi.mock('../../src/config', () => ({ config: { polarOrgId: 'org-1', polarPaidBenefitId: 'ben-paid', polarTrialBenefitId: 'ben-trial', buyUrl: '', trialUrl: '', googleClientId: '' } }));
 const activate = vi.fn();
-vi.mock('../../src/lib/license/lemon', async (original) => ({ ...(await original<typeof import('../../src/lib/license/lemon')>()), activate }));
+vi.mock('../../src/lib/license/polar', async (original) => ({ ...(await original<typeof import('../../src/lib/license/polar')>()), activate }));
 
 const { AppShell } = await import('../../src/ui/app/AppShell');
 const { db } = await import('../../src/lib/storage/db');

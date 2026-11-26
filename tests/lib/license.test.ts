@@ -2,31 +2,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LicenseState } from '../../src/lib/types';
 
 vi.mock('../../src/config', () => ({
-  config: { lsStoreId: 77, lsPaidProductId: 100, lsTrialProductId: 200, buyUrl: '', trialUrl: '', googleClientId: '' },
+  config: { polarOrgId: 'org-1', polarPaidBenefitId: 'ben-paid', polarTrialBenefitId: 'ben-trial', buyUrl: '', trialUrl: '', googleClientId: '' },
 }));
 
-const { activate, deactivate, LicenseError, revalidateIfDue, validate } = await import('../../src/lib/license/lemon');
+const { activate, deactivate, LicenseError, revalidateIfDue, validate } = await import('../../src/lib/license/polar');
 const { gate } = await import('../../src/lib/license/gate');
 const { license } = await import('../../src/lib/storage/settings');
 const { config } = await import('../../src/config');
 
 const DAY = 86_400_000;
 const NOW = new Date('2026-10-23T12:00:00Z');
+const BASE = 'https://api.polar.sh/v1/customer-portal/license-keys';
 
-function lsBody(over: { product_id?: number; store_id?: number; status?: string; expires_at?: string | null; activated?: boolean; valid?: boolean; error?: string | null; activation_limit?: number }) {
-  return {
-    activated: over.activated ?? true,
-    valid: over.valid ?? true,
-    error: over.error ?? null,
-    license_key: { id: 1, status: over.status ?? 'active', key: 'KEY-1', activation_limit: over.activation_limit ?? 3, activation_usage: 1, created_at: '', expires_at: over.expires_at ?? null },
-    instance: { id: 'inst-1', name: 'summit on Chrome', created_at: '' },
-    meta: { store_id: over.store_id ?? 77, product_id: over.product_id ?? 100, variant_id: 1 },
-  };
+function polarKey(over: { benefit_id?: string; expires_at?: string | null } = {}) {
+  return { id: 'lk-1', organization_id: 'org-1', benefit_id: over.benefit_id ?? 'ben-paid', key: 'KEY-1', display_key: '****-1', status: 'granted', limit_activations: 3, usage: 0, limit_usage: null, validations: 0, last_validated_at: null, expires_at: over.expires_at ?? null };
 }
+const activation = (over: Parameters<typeof polarKey>[0] = {}) => ({ id: 'act-1', license_key_id: 'lk-1', label: 'summit on Chrome', meta: {}, created_at: '', modified_at: null, license_key: polarKey(over) });
 
 function stub(...responses: [number, unknown][]) {
   const f = vi.fn();
-  for (const [status, body] of responses) f.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
+  for (const [status, body] of responses) f.mockResolvedValueOnce(status === 204 ? new Response(null, { status }) : new Response(JSON.stringify(body), { status }));
   vi.stubGlobal('fetch', f);
   return f;
 }
@@ -38,47 +33,44 @@ afterEach(() => {
 });
 
 describe('activate', () => {
-  it('activates a paid key with a form-encoded request', async () => {
-    const f = stub([200, lsBody({})]);
+  it('activates a paid key with a JSON request scoped to the organization', async () => {
+    const f = stub([200, activation()]);
     const state = await activate('  KEY-1 ');
-    expect(state).toEqual({ key: 'KEY-1', instanceId: 'inst-1', kind: 'paid', expiresAt: null, lastValidatedAt: NOW.toISOString(), status: 'active' });
+    expect(state).toEqual({ key: 'KEY-1', instanceId: 'act-1', kind: 'paid', expiresAt: null, lastValidatedAt: NOW.toISOString(), status: 'active' });
     const [url, init] = f.mock.calls[0]!;
-    expect(url).toBe('https://api.lemonsqueezy.com/v1/licenses/activate');
-    expect(init.headers).toMatchObject({ Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' });
-    expect(String(init.body)).toBe('license_key=KEY-1&instance_name=summit+on+Chrome');
+    expect(url).toBe(`${BASE}/activate`);
+    expect(init.headers).toMatchObject({ Accept: 'application/json', 'Content-Type': 'application/json' });
+    expect(JSON.parse(init.body)).toEqual({ key: 'KEY-1', label: 'summit on Chrome', organization_id: 'org-1' });
   });
 
-  it('recognises the trial product and its expiry', async () => {
-    stub([200, lsBody({ product_id: 200, expires_at: '2026-11-22T12:00:00.000000Z' })]);
-    expect(await activate('KEY-1')).toMatchObject({ kind: 'trial', expiresAt: '2026-11-22T12:00:00.000000Z' });
+  it('recognises the trial benefit and its expiry', async () => {
+    stub([200, activation({ benefit_id: 'ben-trial', expires_at: '2026-11-22T12:00:00Z' })]);
+    expect(await activate('KEY-1')).toMatchObject({ kind: 'trial', expiresAt: '2026-11-22T12:00:00Z' });
   });
 
-  it.each([
-    ['another store', { store_id: 5 }],
-    ['another product of this store', { product_id: 999 }],
-  ])('rejects a key from %s and frees the activation it just used', async (_name, over) => {
-    const f = stub([200, lsBody(over)], [200, { deactivated: true }]);
+  it('rejects a key from another product and frees the activation it just used', async () => {
+    const f = stub([200, activation({ benefit_id: 'ben-other' })], [204, null]);
     await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'wrong_product' });
-    expect(f.mock.calls[1]![0]).toBe('https://api.lemonsqueezy.com/v1/licenses/deactivate');
-    expect(String(f.mock.calls[1]![1].body)).toBe('license_key=KEY-1&instance_id=inst-1');
+    expect(f.mock.calls[1]![0]).toBe(`${BASE}/deactivate`);
+    expect(JSON.parse(f.mock.calls[1]![1].body)).toEqual({ key: 'KEY-1', activation_id: 'act-1', organization_id: 'org-1' });
   });
 
   it('still reports the wrong product when freeing the activation fails', async () => {
-    const f = stub([200, lsBody({ store_id: 5 })]);
+    const f = stub([200, activation({ benefit_id: 'ben-other' })]);
     f.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'wrong_product' });
     expect(f).toHaveBeenCalledTimes(2);
   });
 
   it.each([
-    ['no store id', { lsStoreId: 0 }],
-    ['no product ids', { lsPaidProductId: 0, lsTrialProductId: 0 }],
+    ['no organization id', { polarOrgId: '' }],
+    ['no benefit ids', { polarPaidBenefitId: '', polarTrialBenefitId: '' }],
   ])('refuses before any network call when the build has %s', async (_name, over) => {
     const saved = { ...config };
     Object.assign(config, over);
     try {
       const f = stub();
-      await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'not_configured', message: 'This build is missing its Lemon Squeezy store or product ids. Set them in .env and rebuild.' });
+      await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'not_configured', message: 'This build is missing its Polar organization or benefit ids. Set them in .env and rebuild.' });
       expect(f).not.toHaveBeenCalled();
       expect((await activate('dev-trial')).kind).toBe('trial');
     } finally {
@@ -86,16 +78,20 @@ describe('activate', () => {
     }
   });
 
-  it('explains the activation limit with the number of devices', async () => {
-    stub([400, lsBody({ activated: false, error: 'This license key has reached the activation limit.', activation_limit: 3 })]);
+  it('explains the activation limit', async () => {
+    stub([403, { error: 'NotPermitted', detail: 'License key activation limit already reached' }]);
     const err = await activate('KEY-1').catch((e) => e);
     expect(err).toBeInstanceOf(LicenseError);
     expect(err.kind).toBe('limit');
-    expect(err.message).toBe("This key is already used on 3 devices. Remove one in summit's settings on that device, then try again.");
+  });
+
+  it('reports a revoked or expired key', async () => {
+    stub([403, { error: 'NotPermitted', detail: 'License key is no longer active.' }]);
+    await expect(activate('KEY-1')).rejects.toMatchObject({ kind: 'invalid', message: 'That license key has expired or was revoked.' });
   });
 
   it('reports unknown keys plainly', async () => {
-    stub([404, { activated: false, error: 'license_key not found.' }]);
+    stub([404, { error: 'ResourceNotFound', detail: 'Not found' }]);
     await expect(activate('nope')).rejects.toMatchObject({ kind: 'invalid', message: "That license key wasn't recognised. Check you copied all of it." });
   });
 
@@ -106,16 +102,22 @@ describe('activate', () => {
 });
 
 describe('validate and deactivate', () => {
-  const state: LicenseState = { key: 'KEY-1', instanceId: 'inst-1', kind: 'trial', expiresAt: null, lastValidatedAt: '2026-10-01T00:00:00.000Z', status: 'active' };
+  const state: LicenseState = { key: 'KEY-1', instanceId: 'act-1', kind: 'trial', expiresAt: null, lastValidatedAt: '2026-10-01T00:00:00.000Z', status: 'active' };
 
-  it('refreshes status, expiry and the check time', async () => {
-    const f = stub([200, lsBody({ product_id: 200, status: 'expired', expires_at: '2026-10-20T00:00:00.000000Z' })]);
-    expect(await validate(state)).toEqual({ ...state, status: 'expired', expiresAt: '2026-10-20T00:00:00.000000Z', lastValidatedAt: NOW.toISOString() });
-    expect(String(f.mock.calls[0]![1].body)).toBe('license_key=KEY-1&instance_id=inst-1');
+  it('refreshes expiry and the check time for this activation', async () => {
+    const f = stub([200, { ...polarKey({ benefit_id: 'ben-trial', expires_at: '2026-11-20T00:00:00Z' }), activation: { id: 'act-1' } }]);
+    expect(await validate(state)).toEqual({ ...state, expiresAt: '2026-11-20T00:00:00Z', lastValidatedAt: NOW.toISOString() });
+    expect(f.mock.calls[0]![0]).toBe(`${BASE}/validate`);
+    expect(JSON.parse(f.mock.calls[0]![1].body)).toEqual({ key: 'KEY-1', activation_id: 'act-1', organization_id: 'org-1' });
   });
 
-  it('marks the license inactive when this device was removed', async () => {
-    stub([404, { valid: false, error: 'license_key instance not found.' }]);
+  it('marks a past-expiry key expired when Polar no longer finds it', async () => {
+    stub([404, { error: 'ResourceNotFound', detail: 'Not found' }]);
+    expect((await validate({ ...state, expiresAt: '2026-10-20T00:00:00Z' })).status).toBe('expired');
+  });
+
+  it('marks the license inactive when this device was removed or the key revoked', async () => {
+    stub([404, { error: 'ResourceNotFound', detail: 'Not found' }]);
     expect((await validate(state)).status).toBe('inactive');
   });
 
@@ -123,15 +125,17 @@ describe('validate and deactivate', () => {
     [503, '<html>Service Unavailable</html>'],
     [429, '{"error":"Too many requests"}'],
     [200, '<html>maintenance</html>'],
+    [422, '{"detail":[]}'],
   ])('treats a %i response it cannot read as a network problem, not a lost license', async (status, body) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status })));
     await expect(validate(state)).rejects.toMatchObject({ kind: 'network' });
   });
 
   it('deactivates this device', async () => {
-    const f = stub([200, { deactivated: true }]);
+    const f = stub([204, null]);
     await deactivate(state);
-    expect(String(f.mock.calls[0]![1].body)).toBe('license_key=KEY-1&instance_id=inst-1');
+    expect(f.mock.calls[0]![0]).toBe(`${BASE}/deactivate`);
+    expect(JSON.parse(f.mock.calls[0]![1].body)).toEqual({ key: 'KEY-1', activation_id: 'act-1', organization_id: 'org-1' });
   });
 });
 
@@ -140,7 +144,7 @@ describe('revalidateIfDue', () => {
 
   it('re-checks after 7 days', async () => {
     await license.setValue({ ...base, lastValidatedAt: new Date(NOW.getTime() - 8 * DAY).toISOString() });
-    const f = stub([200, lsBody({})]);
+    const f = stub([200, polarKey()]);
     await revalidateIfDue(NOW);
     expect(f).toHaveBeenCalledTimes(1);
     expect((await license.getValue())!.lastValidatedAt).toBe(NOW.toISOString());
@@ -153,7 +157,7 @@ describe('revalidateIfDue', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
-  it('keeps the stored license when Lemon Squeezy has an outage', async () => {
+  it('keeps the stored license when Polar has an outage', async () => {
     const stored = { ...base, lastValidatedAt: new Date(NOW.getTime() - 8 * DAY).toISOString() };
     await license.setValue(stored);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>502</html>', { status: 502 })));

@@ -1,4 +1,4 @@
-import { revalidateIfDue } from '../lib/license/lemon';
+import { revalidateIfDue } from '../lib/license/polar';
 import * as lifecycle from '../lib/lifecycle';
 import type { BackgroundMessage } from '../lib/messaging';
 import { freezeAllApproved } from '../lib/pipeline/freeze';

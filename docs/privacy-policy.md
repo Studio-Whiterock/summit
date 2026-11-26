@@ -24,7 +24,7 @@ summit only connects to the services below, only over HTTPS, and only for the pu
 | Service | When | What is sent |
 |---|---|---|
 | The AI provider you chose (OpenAI `api.openai.com`, Anthropic `api.anthropic.com`, Google Gemini `generativelanguage.googleapis.com`, or xAI `api.x.ai`) | When you tailor a resume or answer a question | The job posting text, your base resume, your facts ledger, supporting documents you uploaded, your profile details needed for the resume, and your API key. Your use is governed by that provider's terms and privacy policy. |
-| Lemon Squeezy (`api.lemonsqueezy.com`) | When you activate a key, about once a week to re-check it, and when you remove a device | Your license key and a device label ("summit on Chrome"). |
+| Polar (`api.polar.sh`) | When you activate a key, about once a week to re-check it, and when you remove a device | Your license key and a device label ("summit on Chrome"). |
 | Google Drive (`www.googleapis.com`) | Only if you connect Drive | Your memory files, approved resumes and application log, written to a "summit" folder. summit uses the `drive.file` permission, so it can only see files it created. |
 | Notion (`api.notion.com`) | Only if you connect Notion | The same files, as pages and an Applications database under the page you choose. |
 | Obsidian | Only if you choose a vault folder | Files are written to that folder on your computer. Nothing is sent over the network. |

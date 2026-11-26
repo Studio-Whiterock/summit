@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-summit is a paid Chrome extension (Manifest V3). It reads a job posting, asks the user about gaps in their experience, writes a truthful tailored resume (Markdown + real-text PDF), fills supported application forms for the user to review, and syncs one-way to the user's Google Drive, Obsidian or Notion. Users bring their own AI key (OpenAI, Anthropic, Gemini or xAI). It's licensed through Lemon Squeezy (lifetime key, plus a free 30-day trial key).
+summit is a paid Chrome extension (Manifest V3). It reads a job posting, asks the user about gaps in their experience, writes a truthful tailored resume (Markdown + real-text PDF), fills supported application forms for the user to review, and syncs one-way to the user's Google Drive, Obsidian or Notion. Users bring their own AI key (OpenAI, Anthropic, Gemini or xAI). It's licensed through Polar (lifetime key, plus a free 30-day trial key).
 
 ## Source of truth
 
@@ -12,7 +12,7 @@ summit is a paid Chrome extension (Manifest V3). It reads a job posting, asks th
 
 - **Never run `git add`, `git commit` or `git push`.** The user reviews and commits everything.
 - **Honesty first.** Every writing and checking prompt includes the skill's honesty rules word for word. Never invent skills, metrics, titles or responsibilities, and never strengthen a claim. Gaps are reported to the user, not hidden.
-- **Network allowlist.** All network calls go through `netFetch` in `src/lib/net.ts`. Allowed hosts are the four AI APIs, `api.lemonsqueezy.com`, `www.googleapis.com` and `api.notion.com`. No analytics, telemetry, CDNs or remote fonts. Adding a host requires changing the spec.
+- **Network allowlist.** All network calls go through `netFetch` in `src/lib/net.ts`. Allowed hosts are the four AI APIs, `api.polar.sh`, `www.googleapis.com` and `api.notion.com`. No analytics, telemetry, CDNs or remote fonts. Adding a host requires changing the spec.
 - **Never submit.** Fill code never clicks Submit, Next or any button. LinkedIn and Indeed are read-only: summit reads the open posting and never writes to the page.
 - **No translation.** A resume is always written in the language of the base resume it's built from.
 - **PDFs are real text.** Render with pdfmake using the skill's layout rules. Never use html2pdf, canvas or image rendering. Never shrink fonts or margins to make a resume fit.
@@ -27,14 +27,14 @@ The stack is TypeScript (strict), WXT, React, Tailwind v4, Vitest and pnpm (pinn
 ```bash
 pnpm install
 pnpm dev          # hot-reloading build in .output/chrome-mv3-dev; load it once: chrome://extensions → Developer mode → Load unpacked
-                  # dev builds accept the license keys dev-lifetime / dev-trial (no Lemon Squeezy call)
+                  # dev builds accept the license keys dev-lifetime / dev-trial (no Polar call)
 pnpm test         # Vitest (happy-dom, fake-indexeddb, wxt/testing fakeBrowser)
 pnpm typecheck
 pnpm build        # -> .output/chrome-mv3 (load unpacked in chrome://extensions)
 pnpm zip          # Chrome Web Store upload zip
 ```
 
-Copy `.env.example` to `.env` to set the Lemon Squeezy ids, the Google OAuth client id and the dev manifest key.
+Copy `.env.example` to `.env` to set the Polar ids, the Google OAuth client id and the dev manifest key.
 
 ## Conventions
 

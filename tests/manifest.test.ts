@@ -12,7 +12,7 @@ describe('manifest host permissions', () => {
     expect([...ALLOWED_HOSTS].sort()).toEqual(
       [
         'api.anthropic.com',
-        'api.lemonsqueezy.com',
+        'api.polar.sh',
         'api.notion.com',
         'api.openai.com',
         'api.x.ai',

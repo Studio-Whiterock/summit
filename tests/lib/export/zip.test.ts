@@ -48,7 +48,7 @@ describe('deleteAllData', () => {
     await providers.setValue({ active: 'openai', keys: { openai: 'sk-1' }, models: {} });
     await addFact({ kind: 'confirmed', text: 'x' }, 'manual');
     await deleteAllData();
-    expect(fetchMock.mock.calls[0]![0]).toBe('https://api.lemonsqueezy.com/v1/licenses/deactivate');
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://api.polar.sh/v1/customer-portal/license-keys/deactivate');
     expect(await db.facts.count()).toBe(0);
     expect(await license.getValue()).toBeNull();
     expect((await providers.getValue()).keys).toEqual({});

@@ -37,7 +37,7 @@ How to use it:
 4. Open a job posting and click the summit icon. Answer any questions, review the tailored resume, then approve it to fill the form.
 
 Privacy:
-summit has no server and no analytics. Your resumes, answers and application log stay in Chrome on your computer. Posting text and your resume go only to the AI provider you chose, using your own key. Your license key goes only to Lemon Squeezy to check it. Sync goes only to the Drive, Obsidian or Notion destinations you turn on. Your AI key is stored in Chrome on this computer, unencrypted. You can export everything or delete it all from Settings at any time, and an expired license never locks you out of your own data.
+summit has no server and no analytics. Your resumes, answers and application log stay in Chrome on your computer. Posting text and your resume go only to the AI provider you chose, using your own key. Your license key goes only to Polar to check it. Sync goes only to the Drive, Obsidian or Notion destinations you turn on. Your AI key is stored in Chrome on this computer, unencrypted. You can export everything or delete it all from Settings at any time, and an expired license never locks you out of your own data.
 
 Support:
 TODO: support email or URL.
@@ -87,12 +87,12 @@ Use the example resume in `skill/example-resume.md`, never a real one.
 | identity | permissions | Signs the user in to Google Drive, only when they click "Connect Google Drive", so summit can copy their resumes into a "summit" folder. It uses the drive.file scope: summit can only see files it created. |
 | activeTab | permissions | Lets summit read the job posting in the tab the user is looking at when they open summit from the toolbar, without permanent access to that site. |
 | scripting | permissions | Reads the posting text from the job page, and on supported application forms fills the user's details and attaches their resume. It runs only when the user opens or asks summit, and never clicks Submit, Next or any other button. |
-| alarms | permissions | Re-checks the license once a day (it only contacts Lemon Squeezy when the last check is 7 days old), and retries sync every 15 minutes when a destination was offline. |
+| alarms | permissions | Re-checks the license once a day (it only contacts Polar when the last check is 7 days old), and retries sync every 15 minutes when a destination was offline. |
 | https://api.openai.com/* | host_permissions | Sends the posting and the user's resume to OpenAI, with the user's own API key, when they choose OpenAI as their AI provider. |
 | https://api.anthropic.com/* | host_permissions | Sends the posting and the user's resume to Anthropic, with the user's own API key, when they choose Anthropic as their AI provider. |
 | https://generativelanguage.googleapis.com/* | host_permissions | Sends the posting and the user's resume to Google Gemini, with the user's own API key, when they choose Gemini as their AI provider. |
 | https://api.x.ai/* | host_permissions | Sends the posting and the user's resume to xAI, with the user's own API key, when they choose xAI Grok as their AI provider. |
-| https://api.lemonsqueezy.com/* | host_permissions | Activates, re-checks and removes the user's license key with Lemon Squeezy, summit's license seller. Only the key and this device's activation id are sent. |
+| https://api.polar.sh/* | host_permissions | Activates, re-checks and removes the user's license key with Polar, summit's license seller. Only the key and this device's activation id are sent. |
 | https://www.googleapis.com/* | host_permissions | Uploads the user's resumes, facts and application log to their own Google Drive, only after they connect Drive. |
 | https://api.notion.com/* | host_permissions | Copies the user's resumes and application log to their own Notion workspace, using the integration token they paste, only after they connect Notion. |
 | https://boards.greenhouse.io/*, https://job-boards.greenhouse.io/*, https://my.greenhouse.io/* | host_permissions | Reads Greenhouse job postings and fills the Greenhouse application form for the user to review. |
@@ -114,7 +114,7 @@ Use the example resume in `skill/example-resume.md`, never a real one.
 | Personally identifiable info | Yes: name, email, phone, links and resume content the user enters | Yes: resume content to the user's chosen AI provider; profile details into the job application form the user is filling; copies to the sync destinations the user turns on | Writing the tailored resume and filling the application | Only the AI provider the user picks, with their own key, and their own sync destinations |
 | Health info | No | | | |
 | Financial info | No | | | |
-| Authentication info | Yes: the user's AI provider key, Notion token and license key | AI key only to its own provider; Notion token only to Notion; license key only to Lemon Squeezy | Calling the user's AI provider, syncing to Notion, checking the license | No |
+| Authentication info | Yes: the user's AI provider key, Notion token and license key | AI key only to its own provider; Notion token only to Notion; license key only to Polar | Calling the user's AI provider, syncing to Notion, checking the license | No |
 | Personal communications | No | | | |
 | Location | Yes: only the city and country the user types into their profile | Into application forms, and inside the resume sent to the AI provider | Filling location fields and the resume's contact line | Only as above |
 | Web history | Yes: the posting URL of each application the user prepares (the application log) | Only to the sync destinations the user turns on | The user's own record of where they applied | No |
@@ -159,7 +159,7 @@ TODO
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.1.0 | 2026-11-16 | First version: posting reading (Greenhouse, Lever, Ashby, Workday, LinkedIn and Indeed read-only, generic pages), gap questions, truthful tailored resume with real-text PDF, form filling for review, Drive/Obsidian/Notion sync, Lemon Squeezy license with 30-day trial. | Draft |
+| 0.1.0 | 2026-11-16 | First version: posting reading (Greenhouse, Lever, Ashby, Workday, LinkedIn and Indeed read-only, generic pages), gap questions, truthful tailored resume with real-text PDF, form filling for review, Drive/Obsidian/Notion sync, Polar license with 30-day trial. | Draft |
 
 ## Review Notes
 

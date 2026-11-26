@@ -19,7 +19,7 @@ It is the browser version of the author's existing Claude Code skill, [`tailored
 - **Memory that compounds.** Every gap question answered and every correction is saved to a facts ledger, so each application needs fewer questions and less editing than the last.
 - **The user owns their data.** Nothing passes through a summit server. Memory, resumes and the application log stay local and can be synced to the user's own Google Drive, Notion or Obsidian.
 
-**Success:** at least 1,000 installs in the first 6 months, with about 3% converting to a paid license. Both can be measured without adding analytics: installs from the Chrome Web Store dashboard, and trial keys versus paid licenses from Lemon Squeezy.
+**Success:** at least 1,000 installs in the first 6 months, with about 3% converting to a paid license. Both can be measured without adding analytics: installs from the Chrome Web Store dashboard, and trial keys versus paid licenses from Polar.
 
 ## 3. Goals, non-goals, anti-goals
 
@@ -30,7 +30,7 @@ It is the browser version of the author's existing Claude Code skill, [`tailored
 4. Fill the known fields on supported application forms, upload the resume PDF, and flag what's uncertain or left for the user.
 5. Keep a simple application log.
 6. Sync memory, resumes and the log, one-way, to Google Drive, Obsidian and/or Notion.
-7. Sell a lifetime license through Lemon Squeezy, with a free 30-day trial.
+7. Sell a lifetime license through Polar, with a free 30-day trial.
 
 ### Non-goals for version 1 (planned for version 2)
 - Cover letter generation.
@@ -72,7 +72,7 @@ Parts of the skill that only make sense in Claude Code (shell commands, working 
 ## 5. User flows
 
 ### 5.1 First-run setup (side panel, about 5 minutes)
-1. **License.** Paste a paid or trial key, or follow a link to the free trial checkout to get one (§10). summit activates the key with Lemon Squeezy.
+1. **License.** Paste a paid or trial key, or follow a link to the free trial checkout to get one (§10). summit activates the key with Polar.
 2. **AI provider.** Choose OpenAI, Anthropic, Google Gemini or xAI Grok. Includes a short guide to getting a key from that provider, a rough cost per application, and a **Test key** button. summit uses a recommended model for each provider; an Advanced setting lets the user pick another model from the provider's model list. More than one provider can be stored, with one active.
 3. **Profile.** Name, email, phone, location, LinkedIn, GitHub, portfolio, and optional work authorization. This is used for form filling and for the resume's contact line.
 4. **Base resume.** Upload PDF, DOCX, Markdown or plain text, with optional supporting documents (for example a LinkedIn "Save to PDF" export, or GitHub and project READMEs). summit extracts the text, converts it to the skill's Markdown format **without tailoring it**, creates an empty facts ledger with the preferences filled in (page target, paper size), and asks the user to check both. Setup can't continue until the user approves the base resume. If a PDF has no extractable text (a scan), summit asks for another format.
@@ -173,18 +173,18 @@ After rendering, extract the text with pdf.js and check the page count against t
 - **Obsidian:** a folder in the user's vault, chosen with the File System Access API (the picker must be opened from an extension page after a user click). The handle is stored in IndexedDB. When Chrome requires the permission again, sync waits and shows a "Reconnect folder" button. Same file layout, with each application as its own note carrying properties (company, role, date, url, resume) so Obsidian can query them. The Local REST API plugin route is out of scope for version 1.
 - **Notion:** the user creates an internal Notion integration and pastes its token, and shares a parent page with it. Notion's public sign-in flow would need a server to complete. Setup walks the user through this. summit creates a "summit" page with an **Applications** database (company, role, date, posting URL, resume PDF attached through Notion's file upload API) and pages for the base resume(s) and facts.
 
-## 10. Licensing and trial (Lemon Squeezy)
+## 10. Licensing and trial (Polar)
 
-- **Products:** a paid lifetime license (activation limit 3 devices) and a free "summit trial" product ($0 checkout with email, license valid for 30 days, activation limit 1). There's no free tier beyond the trial and no subscription. The price is to be set by the author in Lemon Squeezy.
-- **Flow:** use Lemon Squeezy's public License API (`activate`, `validate`, `deactivate`). Store the key, instance id, kind (trial or paid), expiry, and last successful check. Verify that the key belongs to summit's store and one of its two products. Trial and paid are two separate Lemon Squeezy products, told apart by product id.
+- **Products:** a paid lifetime license (one-time price, License Key benefit with activation limit 3 devices, no expiry) and a free "summit trial" product (free price with email, License Key benefit that expires after 30 days, activation limit 1). There's no free tier beyond the trial and no subscription. The price is to be set by the author in Polar. (Moved from Polar, which stops processing payments on 2027-03-31.)
+- **Flow:** use Polar's public customer-portal License Key API (`activate`, `validate`, `deactivate` under `api.polar.sh/v1/customer-portal/license-keys`, no auth, scoped by `organization_id`). Store the key, activation id, kind (trial or paid), expiry, and last successful check. Trial and paid are two separate Polar products, each with its own License Key benefit, told apart by benefit id; any other benefit is rejected and its activation freed. Polar answers 404 for a revoked, expired or removed key alike: summit marks it expired when the stored expiry has passed, otherwise inactive.
 - **Re-checks:** every 7 days. If offline, summit keeps working for up to 30 days since the last successful check, then asks to re-check before tailoring again.
-- **Dev builds:** in `pnpm dev` builds only, the keys `dev-lifetime` and `dev-trial` (30 days) activate offline without calling Lemon Squeezy, and re-check and remove skip the network. The code sits behind `import.meta.env.DEV`, so production builds and store zips don't contain it.
+- **Dev builds:** in `pnpm dev` builds only, the keys `dev-lifetime` and `dev-trial` (30 days) activate offline without calling Polar, and re-check and remove skip the network. The code sits behind `import.meta.env.DEV`, so production builds and store zips don't contain it.
 - **Devices:** Settings shows "Remove this device", which deactivates the instance so the user can move their license. When there is no license on the device, or it was removed, Settings shows a key field to activate one directly.
 - **Known gap, accepted:** someone could create several trial keys with different emails.
 
 ## 11. Security and privacy
 
-- No summit server and no analytics or telemetry. Network traffic goes only to: the active AI provider, Lemon Squeezy, and the sync destinations the user turned on. Everything over HTTPS.
+- No summit server and no analytics or telemetry. Network traffic goes only to: the active AI provider, Polar, and the sync destinations the user turned on. Everything over HTTPS.
 - All personal data stays in `chrome.storage.local` and IndexedDB, plus whatever destinations the user chooses.
 - Content scripts run on the supported sites, plus the active tab when the user invokes summit (`activeTab`). Content scripts never get API keys. AI calls are made from the background service worker or extension pages.
 - An **Export all** feature (zip of Markdown, PDFs and log) and a **Delete all data** option in Settings.
@@ -195,7 +195,7 @@ After rendering, extract the text with pdf.js and check the page count against t
 - Manifest V3, TypeScript, React and Tailwind, built with **WXT** (a Vite-based extension framework). These were the author's suggested options; React + WXT is my call.
 - UI: the side panel (`chrome.sidePanel`) for setup and the per-job flow, plus a full-page Settings / Memory / History view.
 - Libraries: pdfmake (PDF), pdf.js (reading uploaded PDFs and checking output), mammoth (DOCX), an IndexedDB wrapper such as Dexie.
-- Permissions (expected): `sidePanel`, `storage`, `unlimitedStorage`, `identity`, `activeTab`, `scripting`, `alarms` (for license re-checks and sync retries). Optional host permission `<all_urls>`, requested one site at a time when the user asks summit to read a page on a site it doesn't support. Host permissions for the four ATS domains (including `*.myworkdayjobs.com`), LinkedIn jobs pages, the four AI API hosts, `api.lemonsqueezy.com`, Google APIs, and `api.notion.com`.
+- Permissions (expected): `sidePanel`, `storage`, `unlimitedStorage`, `identity`, `activeTab`, `scripting`, `alarms` (for license re-checks and sync retries). Optional host permission `<all_urls>`, requested one site at a time when the user asks summit to read a page on a site it doesn't support. Host permissions for the four ATS domains (including `*.myworkdayjobs.com`), LinkedIn jobs pages, the four AI API hosts, `api.polar.sh`, Google APIs, and `api.notion.com`.
 - Visual style: the Whiterock Design System (Studio Whiterock). Catppuccin Latte in light mode and Mocha in dark mode (follows the system setting), mauve brand accent (`#8839ef` / `#cba6f7`), Geist for UI text and Geist Mono for data, both bundled locally. Status colours (success, warning, error) are separate from the brand, and in small text the status colour goes in a dot next to readable ink. This replaced the earlier Claude-style tokens (cream, clay `#C96442`, serif headings) from the mockups.
 
 ## 13. Release

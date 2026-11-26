@@ -4,7 +4,7 @@ export const ALLOWED_HOSTS = [
   'api.anthropic.com',
   'generativelanguage.googleapis.com',
   'api.x.ai',
-  'api.lemonsqueezy.com',
+  'api.polar.sh',
   'www.googleapis.com',
   'api.notion.com',
 ] as const;
