@@ -2,8 +2,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const activate = vi.fn();
-vi.mock('../../src/lib/license/polar', () => ({ activate, gate: () => ({ canTailor: true, reason: 'ok' }) }));
 const listModels = vi.fn(async () => ['claude-sonnet-5-5', 'claude-opus-5-5']);
 vi.mock('../../src/lib/ai/registry', () => ({
   PROVIDERS: { openai: { listModels }, anthropic: { listModels }, gemini: { listModels }, xai: { listModels } },
@@ -19,7 +17,7 @@ vi.mock('../../src/lib/sync/queue', () => ({ requestSync: vi.fn(), runSync: vi.f
 
 const { SetupWizard } = await import('../../src/ui/setup/SetupWizard');
 const { AiError } = await import('../../src/lib/ai/errors');
-const { license, setup, profile, providers } = await import('../../src/lib/storage/settings');
+const { setup, profile, providers } = await import('../../src/lib/storage/settings');
 const { db } = await import('../../src/lib/storage/db');
 
 beforeEach(async () => {
@@ -27,28 +25,6 @@ beforeEach(async () => {
   await db.baseResumes.clear();
   globalThis.URL.createObjectURL = vi.fn(() => 'blob:preview');
   globalThis.URL.revokeObjectURL = vi.fn();
-});
-
-describe('license step', () => {
-  it('only lets you continue once the key is activated', async () => {
-    activate.mockResolvedValue({ key: 'K', instanceId: 'i', kind: 'trial', expiresAt: '2026-11-22T00:00:00Z', lastValidatedAt: '', status: 'active' });
-    render(<SetupWizard />);
-    const next = await screen.findByRole('button', { name: 'Continue' });
-    expect(next).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('License key'), 'K');
-    await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
-    await waitFor(() => expect(next).toBeEnabled());
-    expect(screen.getByText(/Free trial active until/)).toBeInTheDocument();
-    expect((await license.getValue())?.key).toBe('K');
-  });
-
-  it('shows why activation failed', async () => {
-    activate.mockRejectedValue(new Error("That license key wasn't recognised. Check you copied all of it."));
-    render(<SetupWizard />);
-    await userEvent.type(await screen.findByLabelText('License key'), 'bad');
-    await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent("That license key wasn't recognised.");
-  });
 });
 
 describe('provider step', () => {
@@ -70,7 +46,7 @@ describe('provider step', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Test key' }));
     expect(await screen.findByText('Key works.')).toBeInTheDocument();
     expect(screen.getByText(/per application/)).toBeInTheDocument();
-    expect(screen.getByText(/stored in Chrome on this computer, unencrypted/)).toBeInTheDocument();
+    expect(screen.getByText(/stored in your browser on this computer, unencrypted/)).toBeInTheDocument();
     expect(await providers.getValue()).toMatchObject({ active: 'anthropic', keys: { anthropic: 'sk-ant-good' } });
     expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
   });
@@ -81,6 +57,14 @@ describe('resuming setup', () => {
     await setup.setValue({ completed: false, step: 'profile' });
     render(<SetupWizard />);
     expect(await screen.findByRole('heading', { name: 'Your details' })).toBeInTheDocument();
+  });
+
+  it('starts at the AI step when an older version saved the removed license step', async () => {
+    await setup.setValue({ completed: false, step: 'license' } as never);
+    render(<SetupWizard />);
+    expect(await screen.findByRole('heading', { name: 'Connect your AI' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: /Anthropic/ }));
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 });
 

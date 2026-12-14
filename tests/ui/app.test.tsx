@@ -5,14 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const requestSync = vi.fn();
 vi.mock('../../src/lib/sync/queue', () => ({ requestSync, runSync: vi.fn(), syncStatus: vi.fn(async () => ({ drive: { state: 'off' }, obsidian: { state: 'off' }, notion: { state: 'off' } })) }));
 vi.mock('../../src/lib/resume/pdf', () => ({ renderResumePdf: vi.fn(async () => new Uint8Array([37])) }));
-vi.mock('../../src/config', () => ({ config: { polarOrgId: 'org-1', polarPaidBenefitId: 'ben-paid', polarTrialBenefitId: 'ben-trial', buyUrl: '', trialUrl: '', googleClientId: '' } }));
-const activate = vi.fn();
-vi.mock('../../src/lib/license/polar', async (original) => ({ ...(await original<typeof import('../../src/lib/license/polar')>()), activate }));
+vi.mock('../../src/config', () => ({ config: { googleClientId: '' } }));
 
 const { AppShell } = await import('../../src/ui/app/AppShell');
 const { db } = await import('../../src/lib/storage/db');
 const { addFact } = await import('../../src/lib/memory/facts');
-const { license } = await import('../../src/lib/storage/settings');
 
 beforeEach(async () => {
   requestSync.mockClear();
@@ -45,8 +42,7 @@ describe('Memory', () => {
     expect(await screen.findByText('No Kubernetes operators, only Helm charts')).toBeInTheDocument();
   });
 
-  it('still lets you edit memory when the license has expired', async () => {
-    await license.setValue({ key: 'k', instanceId: 'i', kind: 'trial', expiresAt: '2026-01-01T00:00:00Z', lastValidatedAt: '2026-01-01T00:00:00Z', status: 'expired' });
+  it('adds a fact by hand', async () => {
     render(<AppShell initialTab="memory" />);
     await userEvent.selectOptions(await screen.findByLabelText('Kind'), 'confirmed');
     await userEvent.type(screen.getByLabelText('New fact'), 'Ran the payments on-call rotation');
@@ -116,27 +112,24 @@ describe('Settings', () => {
     expect(button).toBeEnabled();
   });
 
-  it('activates a license key right here when this device has none', async () => {
-    activate.mockResolvedValue({ key: 'K', instanceId: 'i', kind: 'paid', expiresAt: null, lastValidatedAt: '2026-10-23T00:00:00Z', status: 'active' });
-    render(<AppShell initialTab="settings" />);
-    expect(await screen.findByText('No license on this device. Paste your key to activate summit.')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('License key'), 'K');
-    await userEvent.click(screen.getByRole('button', { name: 'Activate' }));
-    expect(await screen.findByText('Lifetime')).toBeInTheDocument();
-    expect(activate).toHaveBeenCalledWith('K');
-    expect((await license.getValue())?.key).toBe('K');
-  });
-
-  it('offers to activate again when this device was removed from the license', async () => {
-    await license.setValue({ key: 'k', instanceId: 'i', kind: 'paid', expiresAt: null, lastValidatedAt: '2026-10-23T00:00:00Z', status: 'inactive' });
-    render(<AppShell initialTab="settings" />);
-    expect(await screen.findByText('This device was removed from the license. Paste a key to activate it again.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Activate' })).toBeDisabled();
-  });
-
   it("turns off Google Drive when the build has no OAuth client id", async () => {
     render(<AppShell initialTab="settings" />);
     expect(await screen.findByRole('button', { name: 'Connect Google Drive' })).toBeDisabled();
     expect(screen.getByText("Drive sync isn't set up in this build.")).toBeInTheDocument();
+  });
+
+  it('turns off Obsidian in a browser without folder access (Firefox)', async () => {
+    const w = window as unknown as { showDirectoryPicker?: unknown };
+    delete w.showDirectoryPicker;
+    render(<AppShell initialTab="settings" />);
+    expect(await screen.findByRole('button', { name: 'Choose a folder in your vault' })).toBeDisabled();
+    expect(screen.getByText(/This browser can't give summit a folder to write to/)).toBeInTheDocument();
+  });
+
+  it('offers Obsidian where the browser has folder access', async () => {
+    (window as unknown as { showDirectoryPicker: unknown }).showDirectoryPicker = vi.fn();
+    render(<AppShell initialTab="settings" />);
+    expect(await screen.findByRole('button', { name: 'Choose a folder in your vault' })).toBeEnabled();
+    delete (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker;
   });
 });

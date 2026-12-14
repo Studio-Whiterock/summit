@@ -75,7 +75,6 @@ const freezeJob = vi.fn(async () => {});
 vi.mock('../../src/lib/pipeline/freeze', () => ({ freezeJob }));
 
 const { useJob } = await import('../../src/ui/job/useJob');
-const { license } = await import('../../src/lib/storage/settings');
 
 const A = 'https://job-boards.greenhouse.io/a/jobs/1';
 const B = 'https://job-boards.greenhouse.io/b/jobs/2';
@@ -97,7 +96,6 @@ beforeEach(async () => {
   advanceGate.clear();
   readDelays.clear();
   active = { tabId: 1, url: A };
-  await license.setValue({ key: 'k', instanceId: 'i', kind: 'paid', expiresAt: null, lastValidatedAt: new Date().toISOString(), status: 'active' });
 });
 
 describe('useJob', () => {

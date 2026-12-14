@@ -13,8 +13,8 @@ describe('settings', () => {
     expect(await preferences.getValue()).toEqual({ pageTarget: 'auto', paper: 'letter', slug: '' });
   });
 
-  it('starts setup at the license step', async () => {
-    expect(await setup.getValue()).toEqual({ completed: false, step: 'license' });
+  it('starts setup at the provider step', async () => {
+    expect(await setup.getValue()).toEqual({ completed: false, step: 'provider' });
   });
 });
 

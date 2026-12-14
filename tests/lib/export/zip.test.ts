@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addFact } from '../../../src/lib/memory/facts';
 import { db } from '../../../src/lib/storage/db';
-import { license, providers } from '../../../src/lib/storage/settings';
+import { providers } from '../../../src/lib/storage/settings';
 import { deleteAllData, exportAll } from '../../../src/lib/export/zip';
 
 beforeEach(async () => {
@@ -41,23 +41,14 @@ describe('exportAll naming', () => {
 });
 
 describe('deleteAllData', () => {
-  it('frees the license device, then empties the database and settings', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(Response.json({ deactivated: true }));
+  it('empties the database and settings without contacting anyone', async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    await license.setValue({ key: 'K', instanceId: 'I', kind: 'paid', expiresAt: null, lastValidatedAt: '', status: 'active' });
     await providers.setValue({ active: 'openai', keys: { openai: 'sk-1' }, models: {} });
     await addFact({ kind: 'confirmed', text: 'x' }, 'manual');
     await deleteAllData();
-    expect(fetchMock.mock.calls[0]![0]).toBe('https://api.polar.sh/v1/customer-portal/license-keys/deactivate');
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(await db.facts.count()).toBe(0);
-    expect(await license.getValue()).toBeNull();
     expect((await providers.getValue()).keys).toEqual({});
-  });
-
-  it('still deletes everything when offline', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    await license.setValue({ key: 'K', instanceId: 'I', kind: 'paid', expiresAt: null, lastValidatedAt: '', status: 'active' });
-    await deleteAllData();
-    expect(await license.getValue()).toBeNull();
   });
 });

@@ -12,7 +12,6 @@ describe('manifest host permissions', () => {
     expect([...ALLOWED_HOSTS].sort()).toEqual(
       [
         'api.anthropic.com',
-        'api.polar.sh',
         'api.notion.com',
         'api.openai.com',
         'api.x.ai',
@@ -38,15 +37,16 @@ describe('manifest host permissions', () => {
   });
 });
 
+const readBuilt = (path: string) => {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
 describe('built manifest', () => {
-  const path = '.output/chrome-mv3/manifest.json';
-  const built = (() => {
-    try {
-      return JSON.parse(readFileSync(path, 'utf8'));
-    } catch {
-      return null;
-    }
-  })();
+  const built = readBuilt('.output/chrome-mv3/manifest.json');
 
   it.skipIf(!built)('requests exactly the permissions from the spec', () => {
     expect([...built.permissions].sort()).toEqual(
@@ -54,5 +54,20 @@ describe('built manifest', () => {
     );
     expect(built.host_permissions).toEqual(MANIFEST_HOST_PERMISSIONS);
     expect(built.optional_host_permissions).toEqual(['<all_urls>']);
+  });
+});
+
+describe('built Firefox manifest', () => {
+  const built = readBuilt('.output/firefox-mv3/manifest.json');
+
+  it.skipIf(!built)('uses the sidebar and leaves out what only Chrome has', () => {
+    expect(built.manifest_version).toBe(3);
+    expect(built.sidebar_action.default_panel).toBe('sidepanel.html');
+    expect(built.background.scripts).toEqual(['background.js']);
+    expect([...built.permissions].sort()).toEqual(['activeTab', 'alarms', 'scripting', 'storage', 'unlimitedStorage']);
+    expect(built.host_permissions).toEqual(MANIFEST_HOST_PERMISSIONS.filter((h) => !h.startsWith('https://www.googleapis.com/')));
+    expect(built.side_panel ?? built.oauth2 ?? built.key).toBeUndefined();
+    expect(built.browser_specific_settings.gecko).toMatchObject({ id: 'summit@studio-whiterock', strict_min_version: '140.0' });
+    expect(built.browser_specific_settings.gecko.data_collection_permissions.required).not.toContain('none');
   });
 });

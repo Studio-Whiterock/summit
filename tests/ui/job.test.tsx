@@ -33,14 +33,13 @@ function actions(): JobActions {
   return {
     advance: vi.fn(), paste: vi.fn(), answer: vi.fn(), skipQuestions: vi.fn(), write: vi.fn(), approve: vi.fn(),
     fillAgain: vi.fn(), focus: vi.fn(), download: vi.fn(), copyText: vi.fn(), updateOthers: vi.fn(), dismissOthers: vi.fn(),
-    buy: vi.fn(), recheck: vi.fn(), closeJob: vi.fn(), analyze: vi.fn(), openSettings: vi.fn(),
+    closeJob: vi.fn(), analyze: vi.fn(), openSettings: vi.fn(),
   };
 }
 
-const ok = { canTailor: true, reason: 'ok' as const };
 const view = (over: Partial<Parameters<typeof JobView>[0]>) => {
   const a = actions();
-  const props = { ctx: base, gate: ok, actions: a, busy: null, error: null, canFill: true, ...over };
+  const props = { ctx: base, actions: a, busy: null, error: null, canFill: true, ...over };
   const r = render(<JobView {...props} />);
   return { a, ...r, rerenderWith: (more: Partial<typeof props>) => r.rerender(<JobView {...props} {...more} />) };
 };
@@ -101,23 +100,6 @@ describe('JobView', () => {
     await userEvent.type(screen.getByLabelText('Ask for a change'), 'Shorter summary');
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(a.write).toHaveBeenCalledWith('Shorter summary');
-  });
-
-  it('locks tailoring when the license has expired', () => {
-    view({ ctx: { ...base, answered: ['q1', 'q2'] }, gate: { canTailor: false, reason: 'expired' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('Your summit license has expired');
-    expect(screen.getByRole('button', { name: 'Tailor resume' })).toBeDisabled();
-  });
-
-  it('sends a device without a license to Settings, and hides Buy when the build has no checkout link', async () => {
-    const openSettings = vi.fn();
-    const a = { ...actions(), buy: undefined, openSettings };
-    render(<JobView ctx={base} gate={{ canTailor: false, reason: 'no_license' }} actions={a} busy={null} error={null} canFill />);
-    expect(screen.getByRole('alert')).toHaveTextContent("summit isn't activated on this device. Add a license key in Settings.");
-    expect(screen.queryByRole('button', { name: 'Buy summit' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Re-check license' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Open Settings' }));
-    expect(openSettings).toHaveBeenCalled();
   });
 
   it('shows a failed step with its message and a retry', async () => {
