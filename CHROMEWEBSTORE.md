@@ -1,8 +1,8 @@
 # Chrome Web Store Listing — summit
 
-> Last Updated: 2026-11-16
+> Last Updated: 2026-12-14
 
-Source of truth for the Chrome Developer Dashboard. Facts here come from the built manifest (`wxt.config.ts`, `src/lib/hosts.ts`) and the design spec (§10 licensing, §11 security and privacy). If either changes, update this file.
+Source of truth for the Chrome Developer Dashboard. Facts here come from the built manifest (`wxt.config.ts`, `src/lib/hosts.ts`) and the design spec (§10 license and distribution, §11 security and privacy). If either changes, update this file. The Firefox build has its own manifest differences (see `wxt.config.ts`) and is listed on addons.mozilla.org, not here.
 
 ## Store Listing
 
@@ -10,9 +10,11 @@ Source of truth for the Chrome Developer Dashboard. Facts here come from the bui
 
 summit
 
+<!-- Suggestion: the store takes this from the manifest `name` and weights it heavily in search. "summit: Truthful Tailored Resume & Job Application Filler" (57 chars, limit 75) would rank for "tailored resume" and "application filler". Needs a change to `wxt.config.ts`. Never put LinkedIn, Indeed or other brand names here. -->
+
 **Short Description** [REQUIRED]
 
-Tailors your resume to the job you're looking at, truthfully, and fills the application for your review.
+Tailor your resume to the job you're viewing with AI, truthfully. Get an ATS-friendly PDF and a pre-filled application to review.
 
 **Detailed Description** [REQUIRED]
 
@@ -31,16 +33,18 @@ Keeps a log of the applications you prepared, and can copy your resumes and log 
 Writes each resume in the language of the base resume it starts from. It doesn't translate.
 
 How to use it:
-1. Activate a license key, or start the free 30-day trial to get one by email.
-2. Connect your own AI account: OpenAI, Anthropic, Google Gemini or xAI. You pay the provider directly for what you use.
-3. Add your details and upload your current resume. summit converts it to its working format, and you confirm it.
-4. Open a job posting and click the summit icon. Answer any questions, review the tailored resume, then approve it to fill the form.
+1. Connect your own AI account: OpenAI, Anthropic, Google Gemini or xAI. You pay the provider directly for what you use.
+2. Add your details and upload your current resume. summit converts it to its working format, and you confirm it.
+3. Open a job posting and click the summit icon. Answer any questions, review the tailored resume, then approve it to fill the form.
+
+Free and open source:
+summit is free, with no subscription, license key or account. Its source code is public under the MIT license: https://github.com/Studio-Whiterock/summit. You pay your AI provider directly for what you use, and summit shows a rough cost estimate per application before you start.
 
 Privacy:
-summit has no server and no analytics. Your resumes, answers and application log stay in Chrome on your computer. Posting text and your resume go only to the AI provider you chose, using your own key. Your license key goes only to Polar to check it. Sync goes only to the Drive, Obsidian or Notion destinations you turn on. Your AI key is stored in Chrome on this computer, unencrypted. You can export everything or delete it all from Settings at any time, and an expired license never locks you out of your own data.
+summit has no server and no analytics. Your resumes, answers and application log stay in Chrome on your computer. Posting text and your resume go only to the AI provider you chose, using your own key. Sync goes only to the Drive, Obsidian or Notion destinations you turn on. Your AI key is stored in Chrome on this computer, unencrypted. You can export everything or delete it all from Settings at any time.
 
 Support:
-TODO: support email or URL.
+Report problems and ask questions at https://github.com/Studio-Whiterock/summit/issues
 
 **Category** [REQUIRED]
 
@@ -64,8 +68,8 @@ English
 | Screenshot 3 [RECOMMENDED] | 1280×800 or 640×400 | ⬜ Not created | |
 | Screenshot 4 | 1280×800 or 640×400 | ⬜ Not created | |
 | Screenshot 5 | 1280×800 or 640×400 | ⬜ Not created | |
-| Small Promo Tile [RECOMMENDED] | 440×280 | ⬜ Not created | |
-| Marquee Promo Tile | 1400×560 | ⬜ Not created | |
+| Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | assets/store/summit-promo-small.png |
+| Marquee Promo Tile | 1400×560 | ✅ Ready | assets/store/summit-promo-marquee.png |
 
 ### Screenshot Notes
 
@@ -75,24 +79,25 @@ English
 4. A filled Greenhouse form with summit's field marks, next to the panel's fill results ("Filled", "Check this", "Needs you").
 5. The full-page Memory view with base resumes and facts.
 
-Use the example resume in `skill/example-resume.md`, never a real one.
+Use the example resume in `skill/example-resume.md`, never a real one. Capture them from the real extension at 1280×800, save them in `assets/store/`, and upload them as JPEG or 24-bit PNG with no alpha.
+
+The promo tiles and the store icon come from `scripts/logo/kit.py`. Rebuild them with `uv run scripts/logo/kit.py` rather than editing the PNGs.
 
 ## Permissions Justification
 
 | Permission | Type | Justification |
 |------------|------|---------------|
 | sidePanel | permissions | summit's whole interface is a side panel that sits next to the job posting, so the user can read the posting and their tailored resume side by side. |
-| storage | permissions | Saves the user's settings, profile, AI provider key, license status and sync choices on this computer, and remembers which tab holds which job while the browser is open. |
+| storage | permissions | Saves the user's settings, profile, AI provider key and sync choices on this computer, and remembers which tab holds which job while the browser is open. |
 | unlimitedStorage | permissions | Keeps the user's base resumes, tailored resume PDFs, facts and application log on their own computer. A PDF per application can exceed the default storage quota. |
 | identity | permissions | Signs the user in to Google Drive, only when they click "Connect Google Drive", so summit can copy their resumes into a "summit" folder. It uses the drive.file scope: summit can only see files it created. |
 | activeTab | permissions | Lets summit read the job posting in the tab the user is looking at when they open summit from the toolbar, without permanent access to that site. |
 | scripting | permissions | Reads the posting text from the job page, and on supported application forms fills the user's details and attaches their resume. It runs only when the user opens or asks summit, and never clicks Submit, Next or any other button. |
-| alarms | permissions | Re-checks the license once a day (it only contacts Polar when the last check is 7 days old), and retries sync every 15 minutes when a destination was offline. |
+| alarms | permissions | Retries sync every 15 minutes when one of the user's sync destinations was offline or failed. |
 | https://api.openai.com/* | host_permissions | Sends the posting and the user's resume to OpenAI, with the user's own API key, when they choose OpenAI as their AI provider. |
 | https://api.anthropic.com/* | host_permissions | Sends the posting and the user's resume to Anthropic, with the user's own API key, when they choose Anthropic as their AI provider. |
 | https://generativelanguage.googleapis.com/* | host_permissions | Sends the posting and the user's resume to Google Gemini, with the user's own API key, when they choose Gemini as their AI provider. |
 | https://api.x.ai/* | host_permissions | Sends the posting and the user's resume to xAI, with the user's own API key, when they choose xAI Grok as their AI provider. |
-| https://api.polar.sh/* | host_permissions | Activates, re-checks and removes the user's license key with Polar, summit's license seller. Only the key and this device's activation id are sent. |
 | https://www.googleapis.com/* | host_permissions | Uploads the user's resumes, facts and application log to their own Google Drive, only after they connect Drive. |
 | https://api.notion.com/* | host_permissions | Copies the user's resumes and application log to their own Notion workspace, using the integration token they paste, only after they connect Notion. |
 | https://boards.greenhouse.io/*, https://job-boards.greenhouse.io/*, https://my.greenhouse.io/* | host_permissions | Reads Greenhouse job postings and fills the Greenhouse application form for the user to review. |
@@ -114,12 +119,16 @@ Use the example resume in `skill/example-resume.md`, never a real one.
 | Personally identifiable info | Yes: name, email, phone, links and resume content the user enters | Yes: resume content to the user's chosen AI provider; profile details into the job application form the user is filling; copies to the sync destinations the user turns on | Writing the tailored resume and filling the application | Only the AI provider the user picks, with their own key, and their own sync destinations |
 | Health info | No | | | |
 | Financial info | No | | | |
-| Authentication info | Yes: the user's AI provider key, Notion token and license key | AI key only to its own provider; Notion token only to Notion; license key only to Polar | Calling the user's AI provider, syncing to Notion, checking the license | No |
+| Authentication info | Yes: the user's AI provider key and Notion token | AI key only to its own provider; Notion token only to Notion | Calling the user's AI provider, syncing to Notion | No |
 | Personal communications | No | | | |
 | Location | Yes: only the city and country the user types into their profile | Into application forms, and inside the resume sent to the AI provider | Filling location fields and the resume's contact line | Only as above |
 | Web history | Yes: the posting URL of each application the user prepares (the application log) | Only to the sync destinations the user turns on | The user's own record of where they applied | No |
 | User activity | No | | | |
 | Website content | Yes: the text of the job posting the user opens summit on | To the user's chosen AI provider | Finding the posting's requirements and writing the resume | Only the AI provider the user picks |
+
+### Remote Code
+
+**Are you using remote code?** No. All JavaScript is bundled in the package. AI responses are treated as data (text and JSON) and never executed.
 
 ### Data Use Certification
 - [x] Data is NOT sold to third parties
@@ -130,7 +139,9 @@ Use the example resume in `skill/example-resume.md`, never a real one.
 
 **Privacy Policy URL** [REQUIRED]
 
-TODO: host a policy that states the facts in spec §11 and the table above, then put its URL here.
+https://github.com/Studio-Whiterock/summit/blob/main/docs/privacy-policy.md
+
+<!-- Works once the repository is public. A GitHub Pages URL for the same file looks more finished, if you set Pages up. -->
 
 ## Distribution
 
@@ -141,25 +152,25 @@ TODO: host a policy that states the facts in spec §11 and the table above, then
 
 **Publisher Name** [REQUIRED]
 
-TODO
+TODO: the name on the developer account (for example "Studio Whiterock").
 
 **Contact Email** [REQUIRED]
 
-TODO
+TODO: a verified email on the developer account. The store shows it publicly.
 
 **Support URL / Email** [RECOMMENDED]
 
-TODO
+https://github.com/Studio-Whiterock/summit/issues
 
 **Homepage URL** [RECOMMENDED]
 
-TODO
+https://github.com/Studio-Whiterock/summit
 
 ## Version History
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 0.1.0 | 2026-11-16 | First version: posting reading (Greenhouse, Lever, Ashby, Workday, LinkedIn and Indeed read-only, generic pages), gap questions, truthful tailored resume with real-text PDF, form filling for review, Drive/Obsidian/Notion sync, Polar license with 30-day trial. | Draft |
+| 0.1.0 | 2026-12-14 | First version, free and open source (MIT): posting reading (Greenhouse, Lever, Ashby, Workday, LinkedIn and Indeed read-only, generic pages), gap questions, truthful tailored resume with real-text PDF, form filling for review, Drive/Obsidian/Notion sync. | Draft |
 
 ## Review Notes
 

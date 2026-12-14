@@ -1,13 +1,11 @@
 # Manual test checklist (v1)
 
-Run against a production build (`pnpm build`, then load `.output/chrome-mv3` unpacked in `chrome://extensions`) with a real `.env`: Polar organization and benefit ids, the Google OAuth client id, and the manifest key. Record pass or fail per row with the date and build.
+Run against production builds in both browsers: Chrome (`pnpm build`, then load `.output/chrome-mv3` unpacked in `chrome://extensions`, with a `.env` holding the Google OAuth client id and the manifest key) and Firefox 140+ (`pnpm build:firefox`, then about:debugging → This Firefox → Load Temporary Add-on → `.output/firefox-mv3/manifest.json`). Run every row in Chrome, and every row not marked "Chrome only" in Firefox too. Record pass or fail per row with the date, browser and build.
 
 ## Setup
 
-- [ ] Click the summit toolbar button: the side panel opens on "Activate summit".
-- [ ] Trial key from the trial checkout activates; the banner shows "Free trial active until …" (30 days out).
-- [ ] Paid key activates; the banner shows "Lifetime license active."
-- [ ] A 4th device with the paid key is refused with the "already used on 3 devices" message. Settings → Remove this device on another device frees a slot.
+- [ ] Click the summit toolbar button: the side panel (Firefox: the sidebar) opens on "Connect your AI", step 1 of 4. In Firefox, clicking the button again closes the sidebar.
+- [ ] Firefox: the install prompt lists the data summit sends (personally identifying info, location, authentication info, website content, browsing activity).
 - [ ] Each provider (OpenAI, Anthropic, Gemini, xAI): a bad key shows "That key was rejected by …"; a good key shows "Key works.", the cost line, and the Advanced model list.
 - [ ] Profile saves; closing and reopening the panel mid-setup resumes at the same step.
 - [ ] Base resume: PDF, DOCX and Markdown each convert without tailoring; the preview and Markdown match the original wording; "Looks right" is required to continue.
@@ -39,21 +37,17 @@ For each site, run the whole flow: open the posting → coverage appears → ans
 
 ## Sync
 
-- [ ] Google Drive: Connect → the Chrome account prompt → files appear in Drive under summit/ (memory/, resumes/, applications.csv). Changing a fact updates facts.md within about 5 seconds.
-- [ ] Obsidian: choose a folder in a vault → files and one note per application appear. After restarting Chrome, the status shows "Needs reconnecting"; "Reconnect folder" works.
+- [ ] Chrome only. Google Drive: Connect → the Chrome account prompt → files appear in Drive under summit/ (memory/, resumes/, applications.csv). Changing a fact updates facts.md within about 5 seconds.
+- [ ] Chrome only. Obsidian: choose a folder in a vault → files and one note per application appear. After restarting Chrome, the status shows "Needs reconnecting"; "Reconnect folder" works.
 - [ ] Notion: paste the token → Find pages → choose a page → Connect → a "summit" page with an Applications database (with the PDF attached), "Facts" and "Base resume (en)" pages.
 - [ ] Turning a destination off stops syncing to it.
-
-## License states
-
-- [ ] Expired trial: the job page shows "Your summit license has expired…"; tailoring, questions and filling are disabled; Memory, History, Export and Sync still work.
-- [ ] Offline for over 30 days (set the system clock forward, or edit `lastValidatedAt` in the extension's storage): the "recheck" banner appears; "Re-check license" restores it when online.
+- [ ] Firefox: Drive and Obsidian buttons are disabled, each with a line saying why.
 
 ## Data
 
 - [ ] Export all downloads a zip with memory/, resumes/, applications.csv and sources/.
-- [ ] Delete all data (after typing "delete") empties Memory and History and returns the panel to setup; the license slot is freed.
+- [ ] Delete all data (after typing "delete") empties Memory and History and returns the panel to setup.
 
 ## Network
 
-- [ ] In DevTools → Network for the side panel, service worker and app page, the only hosts contacted are the chosen AI provider, api.polar.sh, and the enabled sync destinations.
+- [ ] In DevTools → Network for the side panel, background and app page (Firefox: about:debugging → Inspect), the only hosts contacted are the chosen AI provider and the enabled sync destinations.

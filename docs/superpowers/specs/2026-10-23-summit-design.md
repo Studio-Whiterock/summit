@@ -4,7 +4,7 @@
 
 ## 1. What this is
 
-summit is a paid Chrome extension (Manifest V3) that turns a job posting into a tailored, ATS-friendly resume and fills in the application form, with the user reviewing everything and pressing Submit themselves.
+summit is a free, open-source browser extension (Manifest V3, Chrome and Firefox) that turns a job posting into a tailored, ATS-friendly resume and fills in the application form, with the user reviewing everything and pressing Submit themselves.
 
 It is the browser version of the author's existing Claude Code skill, [`tailored-resume`](https://github.com/emrekgn/tailored-resume-skill). The skill already defines the tailoring workflow, the honesty rules, the facts ledger and the resume format. summit wraps that workflow in a side panel, runs it on the AI provider the user chooses with their own API key, and adds what a browser makes possible: reading the posting from the page, filling the form, and syncing results to storage the user owns.
 
@@ -12,14 +12,14 @@ It is the browser version of the author's existing Claude Code skill, [`tailored
 
 **The problem.** The job market is competitive, so people apply to many jobs, and tailoring a resume for each one is painful. Even with the Claude Code skill, the loop is: copy the posting into Claude Code, ask for a resume, copy the result back, then fill in the form by hand. summit removes that loop. Convenience is the product.
 
-**Who buys it.** Anyone applying to a lot of jobs, technical or not. That includes people who have never used an API key, so setup has to walk them through it.
+**Who it's for.** Anyone applying to a lot of jobs, technical or not. That includes people who have never used an API key, so setup has to walk them through it.
 
-**What makes it worth paying for:**
+**What makes it worth using:**
 - **One place, one click.** Open a posting, open summit, review, submit.
 - **Memory that compounds.** Every gap question answered and every correction is saved to a facts ledger, so each application needs fewer questions and less editing than the last.
 - **The user owns their data.** Nothing passes through a summit server. Memory, resumes and the application log stay local and can be synced to the user's own Google Drive, Notion or Obsidian.
 
-**Success:** at least 1,000 installs in the first 6 months, with about 3% converting to a paid license. Both can be measured without adding analytics: installs from the Chrome Web Store dashboard, and trial keys versus paid licenses from Polar.
+**Success:** at least 1,000 installs in the first 6 months, measured without adding analytics: installs from the Chrome Web Store and Firefox Add-ons dashboards.
 
 ## 3. Goals, non-goals, anti-goals
 
@@ -30,7 +30,7 @@ It is the browser version of the author's existing Claude Code skill, [`tailored
 4. Fill the known fields on supported application forms, upload the resume PDF, and flag what's uncertain or left for the user.
 5. Keep a simple application log.
 6. Sync memory, resumes and the log, one-way, to Google Drive, Obsidian and/or Notion.
-7. Sell a lifetime license through Polar, with a free 30-day trial.
+7. Run in Chrome and in Firefox from one codebase (§12).
 
 ### Non-goals for version 1 (planned for version 2)
 - Cover letter generation.
@@ -39,7 +39,7 @@ It is the browser version of the author's existing Claude Code skill, [`tailored
 
 ### Non-goals (not planned)
 - Two-way sync. Edits made in Drive, Notion or Obsidian are not pulled back into summit.
-- Browsers other than Chrome, in version 1.
+- Browsers other than Chrome and Firefox (desktop), in version 1. Firefox for Android has no sidebar.
 - Translating screens into other languages, in version 1. The UI is English.
 - Fetching anything from the web on the user's behalf, such as GitHub profiles or blog links. Supporting material is uploaded or pasted.
 
@@ -47,7 +47,7 @@ It is the browser version of the author's existing Claude Code skill, [`tailored
 - **Inventing experience.** summit never invents skills, tools, metrics, titles or responsibilities, and never strengthens a claim beyond what its sources support. This is the skill's core rule and summit's too (see §6.3).
 - **Submitting for the user.** summit never presses Submit, never applies to many jobs in one action, and never runs in the background without the user asking.
 - **Automating LinkedIn or similar boards.** On LinkedIn, Indeed and other large boards whose terms forbid automation, summit only reads the open posting when the user clicks. It never fills forms, clicks, or crawls there.
-- **Holding data hostage.** When a trial or license ends, the user can still view, export and sync everything.
+- **Holding data hostage.** The user can always view, export and sync everything, and delete it.
 - **A middleman server.** Prompts, resumes and personal data never pass through infrastructure run by summit's author.
 
 ## 4. Relationship to the `tailored-resume` skill
@@ -64,7 +64,7 @@ The skill is the source of truth for how tailoring works. summit ships a **pinne
 | `references/format.md` (Markdown subset) | The resume Markdown format, unchanged |
 | `scripts/build_resume.py` (HTML + headless Chrome print) | Rewritten in TypeScript to build a **pdfmake** document using the same layout rules (§8) |
 | `--check` (page count + extracted text) | pdf.js text extraction inside the extension (§8.3) |
-| Bootstrap (convert existing resume, user checks it) | Setup step 4 (§5.1) |
+| Bootstrap (convert existing resume, user checks it) | Setup step 3 (§5.1) |
 | Correction handling ("fix it in other variants, except ones already sent") | See §7.3 |
 
 Parts of the skill that only make sense in Claude Code (shell commands, working in a folder, `pdftoppm` previews) are replaced by extension code. The AI does only the reasoning and writing steps.
@@ -72,11 +72,10 @@ Parts of the skill that only make sense in Claude Code (shell commands, working 
 ## 5. User flows
 
 ### 5.1 First-run setup (side panel, about 5 minutes)
-1. **License.** Paste a paid or trial key, or follow a link to the free trial checkout to get one (§10). summit activates the key with Polar.
-2. **AI provider.** Choose OpenAI, Anthropic, Google Gemini or xAI Grok. Includes a short guide to getting a key from that provider, a rough cost per application, and a **Test key** button. summit uses a recommended model for each provider; an Advanced setting lets the user pick another model from the provider's model list. More than one provider can be stored, with one active.
-3. **Profile.** Name, email, phone, location, LinkedIn, GitHub, portfolio, and optional work authorization. This is used for form filling and for the resume's contact line.
-4. **Base resume.** Upload PDF, DOCX, Markdown or plain text, with optional supporting documents (for example a LinkedIn "Save to PDF" export, or GitHub and project READMEs). summit extracts the text, converts it to the skill's Markdown format **without tailoring it**, creates an empty facts ledger with the preferences filled in (page target, paper size), and asks the user to check both. Setup can't continue until the user approves the base resume. If a PDF has no extractable text (a scan), summit asks for another format.
-5. **Sync (optional, can be done later).** Connect Drive, Obsidian and/or Notion (§9).
+1. **AI provider.** Choose OpenAI, Anthropic, Google Gemini or xAI Grok. Includes a short guide to getting a key from that provider, a rough cost per application, and a **Test key** button. summit uses a recommended model for each provider; an Advanced setting lets the user pick another model from the provider's model list. More than one provider can be stored, with one active.
+2. **Profile.** Name, email, phone, location, LinkedIn, GitHub, portfolio, and optional work authorization. This is used for form filling and for the resume's contact line.
+3. **Base resume.** Upload PDF, DOCX, Markdown or plain text, with optional supporting documents (for example a LinkedIn "Save to PDF" export, or GitHub and project READMEs). summit extracts the text, converts it to the skill's Markdown format **without tailoring it**, creates an empty facts ledger with the preferences filled in (page target, paper size), and asks the user to check both. Setup can't continue until the user approves the base resume. If a PDF has no extractable text (a scan), summit asks for another format.
+4. **Sync (optional, can be done later).** Connect Drive, Obsidian and/or Notion (§9).
 
 ### 5.2 One application (the core flow)
 The side panel shows **one page for the current job**, top to bottom. Each section collapses to a one-line summary once it's done. This layout (option B) was chosen over a step-by-step wizard and over a chat-style layout. Mockups are in `.superpowers/brainstorm/` (`panel-layout.html`, `apply-flow.html`).
@@ -94,9 +93,6 @@ Shortcut: if there are no open questions, the user can go straight from Coverage
 - **Workday:** full flow, best effort. Workday applications span several pages, so summit keeps the job context for that tab, fills the page currently shown, and offers to fill again when the user moves to the next page.
 - **LinkedIn (and Indeed and similar boards):** read-only. summit reads the open posting when the user clicks, then runs coverage, questions and the resume. For Easy Apply, summit offers **Download PDF** and **Copy text** so the user can attach the resume themselves. If the user clicks "Apply on company website" and lands on a supported ATS, summit carries over the job and resume it already made and fills that form. The same carry-over is offered from any page summit can't fill (for example a posting viewed on the my.greenhouse.io candidate dashboard) when it opens a supported ATS in a new tab.
 - **Any other page:** summit reads the posting with a generic extractor (or the user pastes it) and produces the resume and download. *Builder's call:* whether to attempt generic form filling on unknown sites. Version 1 is allowed to skip it.
-
-### 5.4 After a license ends
-Tailoring, questions and form filling are disabled, with a clear way to buy. Viewing and editing memory, viewing and downloading past resumes and the log, exporting everything, and syncing keep working.
 
 ## 6. AI layer
 
@@ -124,8 +120,8 @@ The skill's honesty rules are included in every writing and checking prompt: nev
 ## 7. Memory and local data
 
 ### 7.1 Where things live
-- **`chrome.storage.local`** for small settings: license state, provider choice, API keys, model choices, Notion token, sync settings, profile, setup progress. API keys are stored **unencrypted**. Encrypting them with a key kept on the same machine would only obscure them, so the spec doesn't claim that protection. The privacy policy and settings screen say plainly that keys are stored locally in Chrome.
-- **IndexedDB** for documents and anything large or queryable: base resumes, ledger entries, supporting documents, tailored variants (Markdown + PDF blob), the application log, sync state, and the Obsidian folder handle (which Chrome only allows to be stored in IndexedDB).
+- **`chrome.storage.local`** for small settings: provider choice, API keys, model choices, Notion token, sync settings, profile, setup progress. API keys are stored **unencrypted**. Encrypting them with a key kept on the same machine would only obscure them, so the spec doesn't claim that protection. The privacy policy and settings screen say plainly that keys are stored locally in the browser.
+- **IndexedDB** for documents and anything large or queryable: base resumes, ledger entries, supporting documents, tailored variants (Markdown + PDF blob), the application log, sync state, and the Obsidian folder handle (which can only be stored in IndexedDB).
 - Request the `unlimitedStorage` permission.
 
 ### 7.2 Data model (the builder may refine it)
@@ -173,29 +169,29 @@ After rendering, extract the text with pdf.js and check the page count against t
 - **Obsidian:** a folder in the user's vault, chosen with the File System Access API (the picker must be opened from an extension page after a user click). The handle is stored in IndexedDB. When Chrome requires the permission again, sync waits and shows a "Reconnect folder" button. Same file layout, with each application as its own note carrying properties (company, role, date, url, resume) so Obsidian can query them. The Local REST API plugin route is out of scope for version 1.
 - **Notion:** the user creates an internal Notion integration and pastes its token, and shares a parent page with it. Notion's public sign-in flow would need a server to complete. Setup walks the user through this. summit creates a "summit" page with an **Applications** database (company, role, date, posting URL, resume PDF attached through Notion's file upload API) and pages for the base resume(s) and facts.
 
-## 10. Licensing and trial (Polar)
+## 10. License and distribution
 
-- **Products:** a paid lifetime license (one-time price, License Key benefit with activation limit 3 devices, no expiry) and a free "summit trial" product (free price with email, License Key benefit that expires after 30 days, activation limit 1). There's no free tier beyond the trial and no subscription. The price is to be set by the author in Polar. (Moved from Polar, which stops processing payments on 2027-03-31.)
-- **Flow:** use Polar's public customer-portal License Key API (`activate`, `validate`, `deactivate` under `api.polar.sh/v1/customer-portal/license-keys`, no auth, scoped by `organization_id`). Store the key, activation id, kind (trial or paid), expiry, and last successful check. Trial and paid are two separate Polar products, each with its own License Key benefit, told apart by benefit id; any other benefit is rejected and its activation freed. Polar answers 404 for a revoked, expired or removed key alike: summit marks it expired when the stored expiry has passed, otherwise inactive.
-- **Re-checks:** every 7 days. If offline, summit keeps working for up to 30 days since the last successful check, then asks to re-check before tailoring again.
-- **Dev builds:** in `pnpm dev` builds only, the keys `dev-lifetime` and `dev-trial` (30 days) activate offline without calling Polar, and re-check and remove skip the network. The code sits behind `import.meta.env.DEV`, so production builds and store zips don't contain it.
-- **Devices:** Settings shows "Remove this device", which deactivates the instance so the user can move their license. When there is no license on the device, or it was removed, Settings shows a key field to activate one directly.
-- **Known gap, accepted:** someone could create several trial keys with different emails.
+*Changed 2026-12-14: summit is free and open source. The earlier paid lifetime license and 30-day trial (Lemon Squeezy, then Polar) were removed with all their code.*
+
+- **License:** MIT, the same as the vendored skill. Contributions are accepted under the same license (`CONTRIBUTING.md`), and every pull request discloses its AI tool use.
+- **No gating:** there are no license keys, trials, activations, device limits or paid tiers. Every feature is available to every install, and summit contacts no licensing or payment service.
+- **Distribution:** the Chrome Web Store (listing in `CHROMEWEBSTORE.md`) and Firefox Add-ons (addons.mozilla.org), both built from this repository with `pnpm zip` and `pnpm zip:firefox`.
 
 ## 11. Security and privacy
 
-- No summit server and no analytics or telemetry. Network traffic goes only to: the active AI provider, Polar, and the sync destinations the user turned on. Everything over HTTPS.
+- No summit server and no analytics or telemetry. Network traffic goes only to: the active AI provider and the sync destinations the user turned on. Everything over HTTPS.
 - All personal data stays in `chrome.storage.local` and IndexedDB, plus whatever destinations the user chooses.
 - Content scripts run on the supported sites, plus the active tab when the user invokes summit (`activeTab`). Content scripts never get API keys. AI calls are made from the background service worker or extension pages.
 - An **Export all** feature (zip of Markdown, PDFs and log) and a **Delete all data** option in Settings.
-- The Chrome Web Store needs a hosted privacy policy and an accurate data-use disclosure. Both should state the facts in this section.
+- The Chrome Web Store and Firefox Add-ons need a hosted privacy policy and an accurate data-use disclosure (Firefox: `data_collection_permissions` in the manifest). All of them state the facts in this section.
 
 ## 12. Technology (decided)
 
 - Manifest V3, TypeScript, React and Tailwind, built with **WXT** (a Vite-based extension framework). These were the author's suggested options; React + WXT is my call.
-- UI: the side panel (`chrome.sidePanel`) for setup and the per-job flow, plus a full-page Settings / Memory / History view.
+- UI: the side panel (`chrome.sidePanel`; in Firefox the same page is a `sidebar_action` toggled by the toolbar button) for setup and the per-job flow, plus a full-page Settings / Memory / History view.
 - Libraries: pdfmake (PDF), pdf.js (reading uploaded PDFs and checking output), mammoth (DOCX), an IndexedDB wrapper such as Dexie.
-- Permissions (expected): `sidePanel`, `storage`, `unlimitedStorage`, `identity`, `activeTab`, `scripting`, `alarms` (for license re-checks and sync retries). Optional host permission `<all_urls>`, requested one site at a time when the user asks summit to read a page on a site it doesn't support. Host permissions for the four ATS domains (including `*.myworkdayjobs.com`), LinkedIn jobs pages, the four AI API hosts, `api.polar.sh`, Google APIs, and `api.notion.com`.
+- Permissions (expected): `sidePanel`, `storage`, `unlimitedStorage`, `identity`, `activeTab`, `scripting`, `alarms` (for sync retries). Optional host permission `<all_urls>`, requested one site at a time when the user asks summit to read a page on a site it doesn't support. Host permissions for the four ATS domains (including `*.myworkdayjobs.com`), LinkedIn jobs pages, the four AI API hosts, Google APIs, and `api.notion.com`.
+- **Firefox (desktop, 140+):** the same MV3 code, built with `wxt -b firefox`. Differences, all decided in `wxt.config.ts` or behind `import.meta.env.BROWSER`: no `sidePanel` permission (sidebar instead), and no `identity` permission or Google APIs host, because Firefox lacks `identity.getAuthToken`, so Drive sync is off. Obsidian sync is off too, because Firefox lacks the File System Access API; the UI says why for both. The manifest carries a fixed add-on id and `data_collection_permissions` (personally identifying info, location, authentication info, website content, browsing activity: what goes to the AI provider and sync destinations the user picks). The background is an event page rather than a service worker.
 - Visual style: the Whiterock Design System (Studio Whiterock). Catppuccin Latte in light mode and Mocha in dark mode (follows the system setting), mauve brand accent (`#8839ef` / `#cba6f7`), Geist for UI text and Geist Mono for data, both bundled locally. Status colours (success, warning, error) are separate from the brand, and in small text the status colour goes in a dot next to readable ink. This replaced the earlier Claude-style tokens (cream, clay `#C96442`, serif headings) from the mockups.
 
 ## 13. Release
@@ -214,6 +210,6 @@ All of version 1 (every goal in §3) ships together as one release. There are no
 ## 15. Risks to watch
 
 - **Workday** changes its page structure often. Expect ongoing adapter maintenance.
-- **Bring-your-own-key friction** for non-technical buyers. This is the biggest setup risk to conversion.
+- **Bring-your-own-key friction** for non-technical users. This is the biggest setup risk.
 - **Matching the PDF layout:** pdfmake has to reproduce the skill's layout. Compare outputs side by side early.
 - **LinkedIn's terms:** the read-only approach is low risk but not risk-free.
