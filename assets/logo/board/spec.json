@@ -1,0 +1,33 @@
+{
+  "brand": "summit",
+  "tagline": "Truthful resumes, tailored to each climb",
+  "brief": "A free, open-source browser extension for Chrome and Firefox that reads the job you're looking at, asks about the gaps, and writes a truthful tailored resume. It keeps your data in your hands. The job hunt is a climb; summit is the top of it, and tailored-resume is the engine underneath.",
+  "adjectives": ["honest", "purposeful", "calm", "private"],
+  "criteria": "Success: says 'you made it' at a glance, shares the Ridge Cut profile with tailored-resume, holds at 16 px in a browser toolbar, works in one colour, and sits inside the Whiterock design system (Mauve brand, Latte and Mocha neutrals, Geist).",
+  "mockups": ["app-icon", "favicon-tab", "readme", "website", "sticker", "tshirt"],
+  "nav": ["Install", "How it works", "GitHub"],
+  "brand_color": "#8839ef",
+  "greyscale": false,
+  "final": true,
+  "designer": "Whiterock",
+  "concepts": [
+    {
+      "name": "Summit flag",
+      "symbol": "../summit-symbol.svg",
+      "lockup": "../summit-horizontal.svg",
+      "stacked": "../summit-stacked.svg",
+      "symbol_on_tile": "summit-symbol-mono-eff1f5.svg",
+      "stacked_on_tile": "summit-stacked-mono-eff1f5.svg",
+      "symbol_on_dark": "../summit-symbol-reversed.svg",
+      "lockup_on_dark": "../summit-horizontal-dark.svg",
+      "stacked_on_dark": "../summit-stacked-dark.svg",
+      "idea": "The Summit ridge reflected in still water, with a flag planted on the top: the climb is done.",
+      "rationale": [
+        "The flag grows out of the peak as one shape, so it reads as arrival, not decoration",
+        "Same ridge profile as tailored-resume (scaled 1.5×), so the two marks read as one family",
+        "45° slopes on a 16-unit grid; a simplified flagless cut keeps the 16 px toolbar icon crisp; wordmark is outlined Geist Semibold at −0.02em"
+      ]
+    }
+  ],
+  "recommendation": "Summit flag in Whiterock Mauve: Latte Mauve #8839ef on light surfaces, Mocha Mauve #cba6f7 on dark, a Latte Base mark on a Mauve tile for the extension icon, and the flagless Crystal cut at 16 and 32 px."
+}
