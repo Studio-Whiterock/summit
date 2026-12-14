@@ -1,9 +1,4 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/summit-horizontal-dark.svg">
-    <img src="assets/logo/summit-horizontal.svg" alt="summit" width="240">
-  </picture>
-</h1>
+<h1><img src="assets/store/summit-promo-marquee.svg" alt="summit: truthful resumes, tailored to each job"></h1>
 
 A free, open-source browser extension for Chrome and Firefox that tailors your resume to the job you're looking at. It stays truthful and keeps your data in your hands.
 

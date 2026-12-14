@@ -16,18 +16,18 @@
       "symbol": "../summit-symbol.svg",
       "lockup": "../summit-horizontal.svg",
       "stacked": "../summit-stacked.svg",
-      "symbol_on_tile": "summit-symbol-mono-eff1f5.svg",
-      "stacked_on_tile": "summit-stacked-mono-eff1f5.svg",
+      "symbol_on_tile": "summit-symbol-on-mauve.svg",
+      "stacked_on_tile": "summit-stacked-on-mauve.svg",
       "symbol_on_dark": "../summit-symbol-reversed.svg",
       "lockup_on_dark": "../summit-horizontal-dark.svg",
       "stacked_on_dark": "../summit-stacked-dark.svg",
-      "idea": "The Summit ridge reflected in still water, with a flag planted on the top: the climb is done.",
+      "idea": "A Peach flag planted on the main peak of the Summit ridge: the climb is done.",
       "rationale": [
-        "The flag grows out of the peak as one shape, so it reads as arrival, not decoration",
-        "Same ridge profile as tailored-resume (scaled 1.5×), so the two marks read as one family",
-        "45° slopes on a 16-unit grid; a simplified flagless cut keeps the 16 px toolbar icon crisp; wordmark is outlined Geist Semibold at −0.02em"
+        "The pole grows out of the peak as one shape, and Peach is the logo's one accent, so the flag reads as arrival, not decoration",
+        "Same ridge profile as tailored-resume (scaled 1.75×), so the two marks read as one family",
+        "45° slopes; a small cut on the 16-unit pixel grid keeps the flag crisp in the 16 px toolbar icon; wordmark is outlined Geist Semibold at −0.02em"
       ]
     }
   ],
-  "recommendation": "Summit flag in Whiterock Mauve: Latte Mauve #8839ef on light surfaces, Mocha Mauve #cba6f7 on dark, a Latte Base mark on a Mauve tile for the extension icon, and the flagless Crystal cut at 16 and 32 px."
+  "recommendation": "Summit flag in Whiterock colours: a Mauve ridge with a Peach flag (Latte #8839ef and #fe640b on light surfaces, Mocha #cba6f7 and #fab387 on dark), a Latte Base mountain with a Latte Peach flag on a Mauve tile for the extension icon, and a pixel-snapped small cut at 16 and 32 px."
 }
