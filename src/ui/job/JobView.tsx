@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import type { Gate } from '../../lib/license/gate';
 import type { FieldReport } from '../../lib/fill/types';
 import { isReadOnly } from '../../lib/sites/detect';
 import type { JobContext, SiteId, Variant } from '../../lib/types';
@@ -28,9 +27,6 @@ export interface JobActions {
   copyText(): void;
   updateOthers(): void;
   dismissOthers(): void;
-  /** Missing when the build has no checkout link. */
-  buy?(): void;
-  recheck(): void;
   closeJob(): void;
   openSettings(): void;
 }
@@ -38,7 +34,6 @@ export interface JobActions {
 export interface JobViewProps {
   ctx: JobContext;
   variant?: Variant;
-  gate: Gate;
   actions: JobActions;
   busy: 'writing' | 'approving' | 'filling' | 'answering' | null;
   error: string | null;
@@ -66,39 +61,6 @@ const SITE_NAMES: Record<SiteId, string> = {
   generic: 'Job page',
 };
 
-const LOCKED: Record<Exclude<Gate['reason'], 'ok' | 'grace'>, string> = {
-  expired: 'Your summit license has expired. Buy summit to keep tailoring. Your data, export and sync still work.',
-  no_license: "summit isn't activated on this device. Add a license key in Settings.",
-  recheck_needed: "summit hasn't been able to check your license for 30 days. Connect to the internet and re-check it.",
-  disabled: 'This license key has been disabled. Contact support or buy a new key.',
-};
-
-function LockedBanner({ gate, actions }: { gate: Gate; actions: JobActions }) {
-  if (gate.canTailor) return null;
-  const reason = gate.reason as keyof typeof LOCKED;
-  return (
-    <Banner
-      tone="error"
-      action={
-        <div className="flex flex-col gap-1">
-          {actions.buy && (
-            <Button variant="accent" onClick={actions.buy}>
-              Buy summit
-            </Button>
-          )}
-          {gate.reason === 'no_license' ? (
-            <Button onClick={actions.openSettings}>Open Settings</Button>
-          ) : (
-            <Button onClick={actions.recheck}>Re-check license</Button>
-          )}
-        </div>
-      }
-    >
-      {LOCKED[reason]}
-    </Banner>
-  );
-}
-
 function PasteBox({ onPaste }: { onPaste: (text: string) => void }) {
   const [text, setText] = useState('');
   return (
@@ -116,7 +78,7 @@ function PasteBox({ onPaste }: { onPaste: (text: string) => void }) {
 }
 
 export function JobView(p: JobViewProps) {
-  const { ctx, variant, gate, actions, busy, canFill } = p;
+  const { ctx, variant, actions, busy, canFill } = p;
   const open = (ctx.questions ?? []).filter((q) => !ctx.answered.includes(q.id));
   const analyzing = ctx.step === 'read' || ctx.step === 'extracted' || ctx.step === 'mapped';
   const readyToWrite = ctx.step === 'questions' && open.length === 0 && !variant;
@@ -139,7 +101,7 @@ export function JobView(p: JobViewProps) {
   let footer: ReactNode = null;
   if (p.needsStart)
     footer = (
-      <Button variant="accent" className="flex-1" disabled={!gate.canTailor} onClick={actions.analyze}>
+      <Button variant="accent" className="flex-1" onClick={actions.analyze}>
         Analyze this posting
       </Button>
     );
@@ -147,7 +109,7 @@ export function JobView(p: JobViewProps) {
   else if (!analyzing && open.length) footer = <Button className="flex-1" onClick={actions.skipQuestions}>Skip questions</Button>;
   else if (readyToWrite)
     footer = (
-      <Button variant="accent" className="flex-1" busy={busy === 'writing'} disabled={!gate.canTailor} onClick={() => actions.write()}>
+      <Button variant="accent" className="flex-1" busy={busy === 'writing'} onClick={() => actions.write()}>
         Tailor resume
       </Button>
     );
@@ -163,7 +125,7 @@ export function JobView(p: JobViewProps) {
         <Button className="flex-1" disabled={!flagged.length} onClick={nextFlagged}>
           Jump to next flagged field
         </Button>
-        <Button busy={busy === 'filling'} disabled={!gate.canTailor} onClick={actions.fillAgain}>
+        <Button busy={busy === 'filling'} onClick={actions.fillAgain}>
           Fill again
         </Button>
       </>
@@ -210,7 +172,6 @@ export function JobView(p: JobViewProps) {
         )}
       </div>
 
-      <LockedBanner gate={gate} actions={actions} />
       {p.error && <Banner tone="error">{p.error}</Banner>}
 
       {analysisState === 'active' ? (
@@ -221,7 +182,7 @@ export function JobView(p: JobViewProps) {
             <Banner
               tone="error"
               action={
-                <Button onClick={actions.advance} disabled={!gate.canTailor}>
+                <Button onClick={actions.advance}>
                   Try again
                 </Button>
               }
@@ -247,7 +208,7 @@ export function JobView(p: JobViewProps) {
       {p.fallback && <Banner tone="info">{`You have no ${p.fallback.missing} base resume, so this resume is in ${p.fallback.used}.`}</Banner>}
 
       <Section n={2} title="Questions" state={questionsState} summary={questionsState === 'done' ? `${ctx.answered.length} answered` : open.length ? `${open.length} open` : undefined}>
-        <Questions questions={open} disabled={busy === 'answering' || !gate.canTailor} onAnswer={actions.answer} />
+        <Questions questions={open} disabled={busy === 'answering'} onAnswer={actions.answer} />
       </Section>
 
       <Section n={3} title="Tailored resume" state={resumeState} summary={resumeState === 'done' ? 'Approved' : busy === 'writing' ? 'Writing…' : undefined}>

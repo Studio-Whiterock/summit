@@ -41,8 +41,18 @@ function Row({ title, children, status }: { title: string; children: React.React
   );
 }
 
+// Drive signs in with chrome.identity.getAuthToken, which Firefox doesn't have.
+const DRIVE_NOTE = import.meta.env.BROWSER === 'firefox'
+  ? 'Drive sync works in Chrome only. In Firefox, use Notion, or Export all in Settings.'
+  : config.googleClientId
+    ? 'Files go into a "summit" folder. summit can only see files it created.'
+    : "Drive sync isn't set up in this build.";
+const canDrive = import.meta.env.BROWSER !== 'firefox' && !!config.googleClientId;
+
 /** Connect Drive, Obsidian and Notion. Shared by setup and Settings. */
 export function SyncSettings() {
+  // Obsidian needs the File System Access API: Chrome and Edge have it, Firefox doesn't, Brave turns it off.
+  const canPickFolder = 'showDirectoryPicker' in window;
   const [settings, setSettings] = useStorageItem(syncItem);
   const [status, setStatus] = useState<Partial<Record<TargetId, TargetStatus>>>({});
   const [error, setError] = useState<string | null>(null);
@@ -82,18 +92,16 @@ export function SyncSettings() {
             Turn off
           </Button>
         ) : (
-          <Button variant="accent" busy={busy === 'drive'} disabled={!config.googleClientId} onClick={() => run('drive', connectDrive)}>
+          <Button variant="accent" busy={busy === 'drive'} disabled={!canDrive} onClick={() => run('drive', connectDrive)}>
             Connect Google Drive
           </Button>
         )}
-        <span className="text-[11.5px] text-muted">
-          {config.googleClientId ? 'Files go into a "summit" folder. summit can only see files it created.' : "Drive sync isn't set up in this build."}
-        </span>
+        <span className="text-[11.5px] text-muted">{DRIVE_NOTE}</span>
       </Row>
       <Row title="Obsidian" status={status.obsidian}>
         {settings.obsidian.enabled && <span className="text-[12.5px]">Folder: {settings.obsidian.folderName}</span>}
         <div className="flex gap-2">
-          <Button variant={settings.obsidian.enabled ? 'quiet' : 'accent'} busy={busy === 'obsidian'} onClick={() => run('obsidian', pickObsidianFolder)}>
+          <Button variant={settings.obsidian.enabled ? 'quiet' : 'accent'} busy={busy === 'obsidian'} disabled={!canPickFolder} onClick={() => run('obsidian', pickObsidianFolder)}>
             {settings.obsidian.enabled ? 'Choose another folder' : 'Choose a folder in your vault'}
           </Button>
           {status.obsidian?.state === 'needs_reconnect' && settings.obsidian.enabled && (
@@ -107,7 +115,9 @@ export function SyncSettings() {
             </Button>
           )}
         </div>
-        <span className="text-[11.5px] text-muted">Chrome asks you to allow the folder again after it restarts.</span>
+        <span className="text-[11.5px] text-muted">
+          {canPickFolder ? 'Your browser asks you to allow the folder again after it restarts.' : "This browser can't give summit a folder to write to. Use Chrome, or Export all in Settings."}
+        </span>
       </Row>
       <Row title="Notion" status={status.notion}>
         {settings.notion.enabled ? (

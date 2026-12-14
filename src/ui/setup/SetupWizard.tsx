@@ -3,7 +3,6 @@ import type { SetupState } from '../../lib/types';
 import { Button } from '../components/Button';
 import { useStorageItem } from '../hooks';
 import { SyncSettings } from '../sync/SyncSettings';
-import { LicenseStep } from './LicenseStep';
 import { ProfileStep } from './ProfileStep';
 import { ProviderStep } from './ProviderStep';
 import { ResumeStep } from './ResumeStep';
@@ -19,10 +18,8 @@ export function SetupWizard() {
   const finish = () => void setState({ completed: true, step: 'sync' });
 
   switch (state.step) {
-    case 'license':
-      return <LicenseStep onNext={next} />;
     case 'provider':
-      return <ProviderStep onNext={next} onBack={back} />;
+      return <ProviderStep onNext={next} />;
     case 'profile':
       return <ProfileStep onNext={next} onBack={back} />;
     case 'resume':
@@ -48,5 +45,8 @@ export function SetupWizard() {
           <SyncSettings />
         </StepFrame>
       );
+    default:
+      // Setup saved by an older version can point at a step that no longer exists.
+      return <ProviderStep onNext={next} />;
   }
 }

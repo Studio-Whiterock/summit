@@ -37,7 +37,7 @@ export const obsidianTarget: SyncTarget = {
   async push(changed) {
     const root = await handle();
     if (!root || (await root.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-      throw new SyncReconnectError('Chrome needs your permission again to write to your Obsidian folder.');
+      throw new SyncReconnectError('Your browser needs your permission again to write to your Obsidian folder.');
     }
     for (const f of changed) {
       const parts = f.path.split('/');

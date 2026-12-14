@@ -9,6 +9,9 @@ dist/
 *.zip
 stats.html
 
+# Python bytecode from scripts/logo
+__pycache__/
+
 # Tests
 coverage/
 tests/**/__output__/

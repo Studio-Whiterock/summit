@@ -1,8 +1,5 @@
 // Everything the job page does: follow the active tab, run the pipeline step by step, fill the form.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { config } from '../../config';
-import { gate as gateFor } from '../../lib/license/gate';
-import { validate } from '../../lib/license/polar';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickBaseResume } from '../../lib/memory/baseResumes';
 import {
   clearMarksInTab,
@@ -19,10 +16,9 @@ import {
 import { freezeJob } from '../../lib/pipeline/freeze';
 import * as job from '../../lib/pipeline/job';
 import { db } from '../../lib/storage/db';
-import { license as licenseItem } from '../../lib/storage/settings';
 import type { JobContext, Variant } from '../../lib/types';
 import { languageName } from '../format';
-import { saveBlob, useLive, useStorageItem } from '../hooks';
+import { saveBlob, useLive } from '../hooks';
 import type { JobActions, JobViewProps } from './JobView';
 
 type Tab = Extract<ActiveRead, { frameId: number }>;
@@ -48,8 +44,6 @@ export function useJob() {
   const [fallback, setFallback] = useState<{ missing: string; used: string } | null>(null);
   const [baseMarkdown, setBaseMarkdown] = useState<string | undefined>();
   const [tick, setTick] = useState(0);
-  const [license, setLicense] = useStorageItem(licenseItem);
-  const gate = useMemo(() => gateFor(license ?? null, new Date()), [license]);
 
   /** The tab the panel last looked at (the tab's own URL, not an embedded frame's). */
   const current = useRef<{ tabId: number; url: string } | null>(null);
@@ -126,7 +120,7 @@ export function useJob() {
 
   // Runs the analysis steps one after another; each finished step re-renders (through the subscription or the tick) and triggers the next.
   useEffect(() => {
-    if (!ctx || !jobKey || ctx.jobKey !== jobKey || ctx.error || !gate.canTailor) return;
+    if (!ctx || !jobKey || ctx.jobKey !== jobKey || ctx.error) return;
     if (ctx.step !== 'read' && ctx.step !== 'extracted' && ctx.step !== 'mapped') return;
     if (ctx.step === 'read' && !started.current.has(jobKey)) return;
     if (inFlight.current.has(jobKey)) return;
@@ -135,7 +129,7 @@ export function useJob() {
       inFlight.current.delete(jobKey);
       setTick((t) => t + 1);
     });
-  }, [ctx, jobKey, gate.canTailor, tick]);
+  }, [ctx, jobKey, tick]);
 
   const run = useCallback(async (kind: JobViewProps['busy'], fn: () => Promise<void>) => {
     setBusy(kind);
@@ -203,8 +197,6 @@ export function useJob() {
         setOthers([]);
       }),
     dismissOthers: () => setOthers([]),
-    buy: config.buyUrl ? () => void window.open(config.buyUrl, '_blank', 'noreferrer') : undefined,
-    recheck: () => license && void run(null, async () => setLicense(await validate(license))),
     closeJob: () =>
       jobKey &&
       void run(null, async () => {
@@ -238,7 +230,7 @@ export function useJob() {
     page,
     view:
       ctx && page.kind === 'job'
-        ? { ctx, variant, gate, actions, busy, error, fill, fallback, baseMarkdown, othersToUpdate: others.length, savedFacts, workdayStep, needsStart, canFill: !!tab?.fillable }
+        ? { ctx, variant, actions, busy, error, fill, fallback, baseMarkdown, othersToUpdate: others.length, savedFacts, workdayStep, needsStart, canFill: !!tab?.fillable }
         : null,
     error,
     reload: load,

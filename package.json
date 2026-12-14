@@ -1,14 +1,18 @@
 {
   "name": "summit",
   "description": "Tailors your resume to the job you're looking at, truthfully, and fills the application for your review.",
+  "license": "MIT",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@10.34.8",
   "scripts": {
     "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

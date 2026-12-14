@@ -1,8 +1,6 @@
 // "Export all" and "Delete all data" (spec §11).
 import JSZip from 'jszip';
-import { deactivate } from '../license/polar';
 import { db } from '../storage/db';
-import { license } from '../storage/settings';
 import { buildSyncFiles } from '../sync/files';
 
 export async function exportAll(): Promise<Blob> {
@@ -20,10 +18,8 @@ export async function exportAll(): Promise<Blob> {
   return zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }
 
-/** Removes everything summit stored on this device. The license device slot is freed first, if Polar is reachable. */
+/** Removes everything summit stored on this device. */
 export async function deleteAllData(): Promise<void> {
-  const state = await license.getValue();
-  if (state) await deactivate(state).catch(() => {});
   await db.delete();
   await db.open();
   await browser.storage.local.clear();

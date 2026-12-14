@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { deleteAllData, exportAll } from '../../lib/export/zip';
-import { gate } from '../../lib/license/gate';
-import { deactivate, validate } from '../../lib/license/polar';
-import { license as licenseItem, preferences as preferencesItem, setup as setupItem } from '../../lib/storage/settings';
+import { preferences as preferencesItem } from '../../lib/storage/settings';
 import type { Paper, Preferences } from '../../lib/types';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { Field, Select } from '../components/Field';
-import { longDate } from '../format';
 import { saveBlob, useStorageItem } from '../hooks';
-import { LicenseKeyForm } from '../setup/LicenseStep';
 import { ProfileForm } from '../setup/ProfileStep';
 import { ProviderSettings } from '../setup/ProviderStep';
 import { SyncSettings } from '../sync/SyncSettings';
@@ -20,75 +16,6 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
       <h2 className="text-[18px] font-semibold">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function LicenseCard() {
-  const [license, setLicense] = useStorageItem(licenseItem);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  if (license === undefined) return null;
-  if (!license)
-    return (
-      <>
-        <p className="text-[13px] text-muted">No license on this device. Paste your key to activate summit.</p>
-        <LicenseKeyForm />
-      </>
-    );
-  const g = gate(license, new Date());
-  const act = async (fn: () => Promise<void>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await fn();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[13px]">
-        <dt className="text-muted">License</dt>
-        <dd>{license.kind === 'trial' ? 'Free trial' : 'Lifetime'}</dd>
-        {license.expiresAt && (
-          <>
-            <dt className="text-muted">{g.reason === 'expired' ? 'Expired' : 'Expires'}</dt>
-            <dd>{longDate(license.expiresAt)}</dd>
-          </>
-        )}
-        <dt className="text-muted">Last checked</dt>
-        <dd>{longDate(license.lastValidatedAt)}</dd>
-      </dl>
-      {!g.canTailor && <Banner tone="warn">Tailoring is paused. Your memory, history, export and sync still work.</Banner>}
-      {error && <Banner tone="error">{error}</Banner>}
-      <div className="flex gap-2">
-        <Button busy={busy} onClick={() => act(async () => setLicense(await validate(license)))}>
-          Re-check now
-        </Button>
-        <Button
-          busy={busy}
-          onClick={() =>
-            act(async () => {
-              await deactivate(license);
-              await licenseItem.setValue(null);
-              const s = await setupItem.getValue();
-              await setupItem.setValue({ ...s, completed: false, step: 'license' });
-            })
-          }
-        >
-          Remove this device
-        </Button>
-      </div>
-      <p className="text-[11.5px] text-muted">Removing this device frees one of your key's activations so you can use it elsewhere.</p>
-      {license.status === 'inactive' && (
-        <>
-          <p className="text-[13px]">This device was removed from the license. Paste a key to activate it again.</p>
-          <LicenseKeyForm />
-        </>
-      )}
-    </>
   );
 }
 
@@ -133,7 +60,7 @@ function DataCard() {
         <p className="mt-1 text-[11.5px] text-muted">A zip with your base resumes, facts, every approved resume and your application log.</p>
       </div>
       <div className="flex flex-col gap-2 rounded-lg border border-error/40 p-3">
-        <p className="text-[12.5px]">Delete all data removes everything summit stored in Chrome: resumes, facts, history, keys and your license on this device. Copies in Drive, Obsidian or Notion stay.</p>
+        <p className="text-[12.5px]">Delete all data removes everything summit stored in this browser: resumes, facts, history and keys. Copies in Drive, Obsidian or Notion stay.</p>
         <Field label="Type delete to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
         <Button
           variant="accent"
@@ -156,9 +83,6 @@ export function SettingsPage() {
   const [saved, setSaved] = useState(false);
   return (
     <div className="flex flex-col gap-4">
-      <Card title="License">
-        <LicenseCard />
-      </Card>
       <Card title="AI provider">
         <ProviderSettings />
       </Card>

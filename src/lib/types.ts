@@ -33,15 +33,6 @@ export interface ProviderSettings {
   models: Partial<Record<ProviderId, string>>;
 }
 
-export interface LicenseState {
-  key: string;
-  instanceId: string;
-  kind: 'paid' | 'trial';
-  expiresAt: string | null;
-  lastValidatedAt: string;
-  status: 'active' | 'expired' | 'disabled' | 'inactive';
-}
-
 export interface SyncSettings {
   drive: { enabled: boolean };
   obsidian: { enabled: boolean; folderName?: string };
@@ -50,7 +41,7 @@ export interface SyncSettings {
 
 export interface SetupState {
   completed: boolean;
-  step: 'license' | 'provider' | 'profile' | 'resume' | 'sync';
+  step: 'provider' | 'profile' | 'resume' | 'sync';
 }
 
 export interface FactEntry {

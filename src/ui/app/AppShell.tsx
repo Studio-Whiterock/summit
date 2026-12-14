@@ -11,7 +11,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'settings', label: 'Settings' },
 ];
 
-/** The full-page view: everything that doesn't fit the side panel. Never gated by the license. */
+/** The full-page view: everything that doesn't fit the side panel. */
 export function AppShell({ initialTab = 'memory' }: { initialTab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   return (

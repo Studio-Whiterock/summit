@@ -1,21 +1,23 @@
-import { revalidateIfDue } from '../lib/license/polar';
 import * as lifecycle from '../lib/lifecycle';
 import type { BackgroundMessage } from '../lib/messaging';
 import { freezeAllApproved } from '../lib/pipeline/freeze';
 import { runSync } from '../lib/sync/queue';
 
 export default defineBackground(() => {
-  browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  if (import.meta.env.BROWSER === 'firefox') {
+    // Firefox has no side panel API. The same page is its sidebar, and the toolbar button toggles it.
+    const { sidebarAction } = browser as unknown as { sidebarAction: { toggle(): Promise<void> } };
+    browser.action.onClicked.addListener(() => void sidebarAction.toggle());
+  } else {
+    browser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  }
 
   // Tabs from the last session aren't tracked any more, so the jobs in them count as left.
   browser.runtime.onStartup.addListener(() => void freezeAllApproved());
 
-  // The license is re-validated every 7 days; a daily alarm checks whether that's due.
-  browser.alarms.create('license-check', { periodInMinutes: 24 * 60, delayInMinutes: 1 });
   // Sync retries for destinations that failed or were offline. Obsidian never prompts from here; it waits for a click.
   browser.alarms.create('sync-retry', { periodInMinutes: 15 });
   browser.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === 'license-check') void revalidateIfDue(new Date());
     if (alarm.name === 'sync-retry') void runSync().catch(() => {});
   });
 

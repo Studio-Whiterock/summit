@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Panel } from '../Panel';
 
-export const STEPS = ['license', 'provider', 'profile', 'resume', 'sync'] as const;
+export const STEPS = ['provider', 'profile', 'resume', 'sync'] as const;
 
 export function StepFrame({ step, title, intro, children, footer }: { step: (typeof STEPS)[number]; title: string; intro?: ReactNode; children: ReactNode; footer: ReactNode }) {
   return (

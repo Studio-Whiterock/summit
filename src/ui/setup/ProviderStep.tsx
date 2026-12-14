@@ -101,7 +101,7 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
             placeholder={settings.keys[id] ? 'Saved. Paste a new key to replace it.' : 'Paste your key'}
             autoComplete="off"
             spellCheck={false}
-            hint={`Your key is stored in Chrome on this computer, unencrypted, and is only sent to ${PROVIDER_NAMES[id]}.`}
+            hint={`Your key is stored in your browser on this computer, unencrypted, and is only sent to ${PROVIDER_NAMES[id]}.`}
           />
           <div className="flex items-center gap-3">
             <Button variant="accent" busy={state === 'testing'} disabled={!key.trim()} onClick={test}>
@@ -138,7 +138,7 @@ export function ProviderSettings({ onWorking }: { onWorking?: (ok: boolean) => v
   );
 }
 
-export function ProviderStep({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+export function ProviderStep({ onNext }: { onNext: () => void }) {
   const [working, setWorking] = useState(false);
   return (
     <StepFrame
@@ -146,12 +146,9 @@ export function ProviderStep({ onNext, onBack }: { onNext: () => void; onBack: (
       title="Connect your AI"
       intro="summit uses your own AI account. Requests go straight from your browser to the provider you pick."
       footer={
-        <>
-          <Button onClick={onBack}>Back</Button>
-          <Button variant="primary" className="flex-1" disabled={!working} onClick={onNext}>
-            Continue
-          </Button>
-        </>
+        <Button variant="primary" className="flex-1" disabled={!working} onClick={onNext}>
+          Continue
+        </Button>
       }
     >
       <ProviderSettings onWorking={setWorking} />
